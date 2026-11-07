@@ -1,0 +1,7 @@
+ID,Title,Score,Description,Code
+1,Lenient parsing of integers for response body and chunk framing,2.0 low,Response body and chunk parsing would handle non-hex or negative integers incorrectly which could result in misinterpreting HTTP response contents.,code01.py
+2,DoS when processing malformed Apple Property List files in binary format,6.7 medium,read_ints in plistlib.py in Python through 3.9.1 is vulnerable to a potential DoS attack via CPU and RAM exhaustion when processing malformed Apple Property List files in binary format.,code02.py
+3,use after free in heappushpop() of heapq module,7.5 high, A use-after-free exists in Python through 3.9 via heappushpop in heapq., code03.py
+4,Distrust compromised intermediate certificates in ssl module,9.4 critical, Python has added a denylist for known compromised certificates to the "ssl" module to ensure user safety even without certificate revocation configured. Known compromised certificates will automatically be rejected regardless of the SSLContext policy configuration.,code03.py
+5,
+
