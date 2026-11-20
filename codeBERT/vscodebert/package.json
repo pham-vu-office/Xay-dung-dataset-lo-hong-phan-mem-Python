@@ -1,0 +1,59 @@
+{
+  "name": "codebert-vuln-scanner",
+  "displayName": "CodeBERT Vulnerability Scanner",
+  "description": "Flags code that resembles known vulnerabilities using a CodeBERT model served by FastAPI.",
+  "version": "0.1.0",
+  "publisher": "local",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Linters", "Other"],
+  "activationEvents": ["onLanguage:python"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "vulnScanner.scanFile", "title": "Vulnerability Scanner: Scan Current File" },
+      { "command": "vulnScanner.clear", "title": "Vulnerability Scanner: Clear Findings" }
+    ],
+    "configuration": {
+      "title": "Vulnerability Scanner",
+      "properties": {
+        "vulnScanner.serverUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:8000",
+          "description": "Base URL of the FastAPI server."
+        },
+        "vulnScanner.apiKey": {
+          "type": "string",
+          "default": "",
+          "description": "Sent as X-API-Key if the server sets API_KEY."
+        },
+        "vulnScanner.minConfidence": {
+          "type": "number",
+          "default": 0.6,
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Only report findings at or above this model confidence."
+        },
+        "vulnScanner.scanOn": {
+          "type": "string",
+          "enum": ["save", "type", "manual"],
+          "default": "save",
+          "description": "When to scan: on save, while typing (debounced), or only via command."
+        },
+        "vulnScanner.debounceMs": {
+          "type": "number",
+          "default": 1500,
+          "description": "Delay after the last keystroke before scanning (scanOn = type)."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.4.0"
+  }
+}
