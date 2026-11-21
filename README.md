@@ -20,9 +20,15 @@ Nhóm xây dựng một bộ dữ liệu CVE của các thư viện Python, dùn
 ## 1. Cấu trúc thư mục
 
 ```
+├── crawler/
+│   ├── collect.py              # Bước 1: thu thập lỗ hổng PyPI từ OSV.dev
+│   └── requirements.txt
 ├── data/
-│   ├── data.csv                # Bộ dữ liệu chính (2.631 CVE)
-│   └── codeblock/              # Đoạn code mẫu cho một số lỗ hổng
+│   ├── osv_pypi.csv            # Bộ dữ liệu mới do crawler tạo (7.182 lỗ hổng)
+│   ├── osv_pypi.jsonl          # Cùng nội dung, dạng JSON Lines
+│   ├── data.csv                # Bộ dữ liệu cũ (2.631 CVE), đang dùng để train
+│   ├── codeblock/              # Đoạn code mẫu cho một số lỗ hổng
+│   └── raw/                    # Bản dump OSV tải về (không commit)
 ├── codeBERT/                   # ⭐ Phần chính: model + API + extension
 │   ├── trainCodeBERT.py        # Script train và predict
 │   ├── app.py                  # FastAPI server (/health, /analyze)
@@ -41,7 +47,59 @@ Nhóm xây dựng một bộ dữ liệu CVE của các thư viện Python, dùn
 
 ## 2. Bộ dữ liệu
 
-File: [`data/data.csv`](data/data.csv). Mã hoá UTF-8, phân cách bằng dấu phẩy.
+### 2.1. Bộ dữ liệu OSV (mới, tạo bằng script)
+
+File: [`data/osv_pypi.csv`](data/osv_pypi.csv) và [`data/osv_pypi.jsonl`](data/osv_pypi.jsonl). Nguồn: [OSV.dev](https://osv.dev), gộp từ PyPA Advisory Database (`PYSEC-*`) và GitHub Advisory Database (`GHSA-*`).
+
+Tạo lại bất cứ lúc nào (mất khoảng vài giây, tự tải bản dump ~38 MB):
+```bash
+pip install -r crawler/requirements.txt
+python crawler/collect.py                 # toàn bộ
+python crawler/collect.py --refresh       # tải dump mới nhất từ OSV
+python crawler/collect.py --since 2020 --require-fix   # chỉ lỗ hổng từ 2020 có commit vá
+```
+| Tuỳ chọn | Ý nghĩa |
+|---|---|
+| `--since YYYY` | Chỉ giữ lỗ hổng công bố từ năm này |
+| `--cve-only` | Chỉ giữ lỗ hổng có CVE ID |
+| `--require-fix` | Chỉ giữ lỗ hổng có link commit vá trên GitHub |
+| `--limit N` | Chỉ ghi N dòng (chạy thử) |
+| `--refresh` | Tải lại bản dump |
+
+Script làm gì:
+1. Tải bản dump toàn bộ ecosystem PyPI của OSV về `data/raw/`.
+2. Bỏ các bản ghi `MAL-*` (package độc hại, không phải lỗ hổng) và bản ghi đã bị rút lại (withdrawn).
+3. Gộp các bản ghi cùng mô tả một lỗ hổng (PYSEC + GHSA + CVE) thành một dòng, theo trường `aliases`.
+4. Tính điểm CVSS từ vector (ưu tiên v3.x, sau đó v4.0) và quy ra mức độ.
+5. Gom link commit/PR vá lỗi trên GitHub từ `references` và từ khoảng `GIT` trong `affected`.
+
+| Cột | Ý nghĩa | Ví dụ |
+|---|---|---|
+| `ID` | ID chính: CVE nếu có, không thì GHSA/PYSEC | `CVE-2012-3458` |
+| `osv_ids` | Mọi ID của lỗ hổng này | `CVE-2012-3458 \| GHSA-39vm-p9mr-4r27 \| PYSEC-2012-1` |
+| `package` | Tên package trên PyPI | `beaker` |
+| `title`, `description` | Tiêu đề và mô tả | |
+| `score`, `severity` | Điểm CVSS và mức độ | `5.3`, `medium` |
+| `cvss_vector` | Vector CVSS gốc | `CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N` |
+| `cwe` | Loại lỗi theo CWE | `CWE-326` |
+| `affected_ranges` | Khoảng phiên bản bị ảnh hưởng | `beaker: 0 -> 1.6.5.post1` |
+| `fixed_versions` | Phiên bản đã vá | `beaker==1.6.5.post1` |
+| `published`, `modified` | Ngày công bố / cập nhật | `2012-09-15` |
+| `repo` | Repo GitHub | `https://github.com/bbangert/beaker` |
+| `fix_commits` | Commit vá lỗi | `https://github.com/bbangert/beaker/commit/91becae...` |
+| `fix_prs` | Pull request vá lỗi | |
+
+Trong file CSV, các cột nhiều giá trị được nối bằng ` | `. File JSONL giữ nguyên dạng list.
+
+**Thống kê (dump OSV ngày 21/11/2026):**
+- 7.182 lỗ hổng, 1.721 package; 95% có CVE ID, 94% có điểm CVSS, 90% có CWE.
+- **4.467 lỗ hổng (62%) có link commit vá**, dùng cho bước 2 (lấy code trước/sau khi vá).
+- Mức độ: Critical 897 · High 2.709 · Medium 2.955 · Low 465 · không rõ 156.
+- CWE phổ biến nhất: CWE-22 (path traversal), CWE-79 (XSS), CWE-400 (cạn tài nguyên), CWE-20, CWE-200, CWE-94 (code injection), CWE-918 (SSRF), CWE-502 (deserialization).
+
+### 2.2. Bộ dữ liệu cũ
+
+File: [`data/data.csv`](data/data.csv). Mã hoá UTF-8, phân cách bằng dấu phẩy. Model hiện tại được train từ file này.
 
 | Cột | Ý nghĩa | Ví dụ |
 |---|---|---|
@@ -58,7 +116,7 @@ File: [`data/data.csv`](data/data.csv). Mã hoá UTF-8, phân cách bằng dấu
 **Hạn chế đã biết:**
 - 1.057 dòng (40%) để trống cột `CodeSnippet`. Các dòng còn lại chỉ có tên hàm/biến, chưa có code thật.
 - Chưa có cột CWE, tên package riêng, phiên bản bị ảnh hưởng, commit vá.
-- Chưa có script thu thập tái lập được.
+- Không có script tạo ra file này. 1.592/2.631 CVE có trong bộ OSV ở trên; phần còn lại chủ yếu là ứng dụng không phát hành trên PyPI.
 
 ## 3. Cài đặt
 
@@ -170,9 +228,10 @@ Lưu ý:
 
 | Hạng mục | Trạng thái |
 |---|---|
-| Thu thập danh sách CVE (2.631 dòng) | 🟡 Có dữ liệu, chưa có script tái lập |
+| Thu thập danh sách lỗ hổng | 🟢 Xong: `crawler/collect.py`, 7.182 lỗ hổng từ OSV |
 | Lấy code trước/sau commit vá | 🔴 Chưa làm |
-| Làm sạch, gán CWE, kiểm tra thủ công | 🔴 Chưa làm |
+| Gán CWE | 🟢 Có sẵn từ GHSA cho 90% lỗ hổng |
+| Làm sạch, kiểm tra thủ công | 🔴 Chưa làm |
 | Thống kê bộ dữ liệu | 🟡 Sơ bộ |
 | Model CodeBERT + script train | 🟢 Xong (cần train lại với dữ liệu mới) |
 | FastAPI | 🟢 Xong |
