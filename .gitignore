@@ -21,6 +21,9 @@ dist/
 
 # ---------- Dữ liệu thô tải về (tạo lại bằng crawler/collect.py) ----------
 data/raw/
+# Kết quả bước 2 (~190 MB, vượt giới hạn GitHub). Tạo lại: python crawler/extract_functions.py
+data/functions.csv
+data/functions.jsonl
 
 # ---------- Model / training artifacts ----------
 # Model chính codebert_vuln/model.safetensors được quản lý bằng Git LFS (.gitattributes).

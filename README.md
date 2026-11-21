@@ -22,10 +22,13 @@ Nhóm xây dựng một bộ dữ liệu CVE của các thư viện Python, dùn
 ```
 ├── crawler/
 │   ├── collect.py              # Bước 1: thu thập lỗ hổng PyPI từ OSV.dev
+│   ├── extract_functions.py    # Bước 2: lấy code hàm trước/sau khi vá từ GitHub
 │   └── requirements.txt
 ├── data/
-│   ├── osv_pypi.csv            # Bộ dữ liệu mới do crawler tạo (7.182 lỗ hổng)
+│   ├── osv_pypi.csv            # Danh sách lỗ hổng do crawler tạo (7.182 lỗ hổng)
 │   ├── osv_pypi.jsonl          # Cùng nội dung, dạng JSON Lines
+│   ├── functions.csv           # Cặp hàm trước/sau khi vá (bước 2)
+│   ├── functions.jsonl         # Cùng nội dung, dạng JSON Lines
 │   ├── data.csv                # Bộ dữ liệu cũ (2.631 CVE), đang dùng để train
 │   ├── codeblock/              # Đoạn code mẫu cho một số lỗ hổng
 │   └── raw/                    # Bản dump OSV tải về (không commit)
@@ -97,7 +100,49 @@ Trong file CSV, các cột nhiều giá trị được nối bằng ` | `. File 
 - Mức độ: Critical 897 · High 2.709 · Medium 2.955 · Low 465 · không rõ 156.
 - CWE phổ biến nhất: CWE-22 (path traversal), CWE-79 (XSS), CWE-400 (cạn tài nguyên), CWE-20, CWE-200, CWE-94 (code injection), CWE-918 (SSRF), CWE-502 (deserialization).
 
-### 2.2. Bộ dữ liệu cũ
+### 2.2. Code của hàm trước và sau khi vá
+
+File: [`data/functions.csv`](data/functions.csv) và [`data/functions.jsonl`](data/functions.jsonl). Mỗi dòng là **một hàm bị commit vá lỗi sửa đổi**: `code_before` là phiên bản có lỗ hổng, `code_after` là phiên bản đã vá.
+
+Chạy (cần chạy `collect.py` trước; chỉ dùng thư viện chuẩn, **không cần GitHub token**):
+```bash
+python crawler/extract_functions.py --limit 50     # chạy thử 50 lỗ hổng (~30 giây)
+python crawler/extract_functions.py --workers 8    # toàn bộ (~30–40 phút lần đầu)
+```
+| Tuỳ chọn | Mặc định | Ý nghĩa |
+|---|---|---|
+| `--limit N` | | Chỉ xử lý N lỗ hổng |
+| `--since YYYY` | | Chỉ lỗ hổng công bố từ năm này |
+| `--max-commits` | 5 | Số commit vá tối đa cho mỗi lỗ hổng |
+| `--workers` | 6 | Số luồng tải song song |
+
+Script làm gì:
+1. Với mỗi commit vá, tải `https://github.com/<owner>/<repo>/commit/<sha>.diff`. Dùng `.diff` thay vì `.patch` vì với merge commit, `.patch` là chuỗi nhiều patch con sửa cùng một file.
+2. Với mỗi file `.py` bị sửa, bỏ qua test/docs/examples/scripts/`setup.py`. Tải file **sau khi vá** từ `raw.githubusercontent.com`, rồi dựng lại file **trước khi vá** bằng cách áp ngược diff (đã kiểm chứng giống hệt file thật ở commit cha).
+3. Phân tích cả hai phiên bản bằng `ast`, lấy các hàm/method có dòng bị sửa và ghép cặp theo tên đầy đủ (vd. `InlineState.copy`). Bỏ các hàm chỉ đổi khoảng trắng/comment và hàm dài hơn 400 dòng.
+
+Code tải về **chỉ được phân tích cú pháp, không bao giờ được chạy**. Mọi thứ tải về được lưu đệm trong `data/raw/github/`, nên chạy lại sẽ không tải lại.
+
+| Cột | Ý nghĩa |
+|---|---|
+| `ID`, `package`, `cwe`, `score`, `severity` | Thông tin lỗ hổng (lấy từ `osv_pypi`) |
+| `repo`, `commit`, `file` | Vị trí commit vá |
+| `function` | Tên hàm, có tên class nếu là method |
+| `change` | `modified` (có cả trước và sau), `added` (hàm mới thêm khi vá), `removed` (hàm bị xoá) |
+| `lines_before`, `lines_after` | Số dòng |
+| `code_before`, `code_after` | Code của hàm |
+
+**Thống kê lần chạy đầy đủ (21/11/2026, 19,5 phút):**
+- **31.071 hàm** từ **3.315/4.467** lỗ hổng có commit vá (74%), thuộc 963 package / 903 repo.
+- Theo loại thay đổi: `modified` 19.760 · `added` 10.275 · `removed` 1.036. Hàm `modified` dài trung vị 27 dòng.
+- CWE phổ biến nhất (trên hàm `modified`): CWE-639 (IDOR), CWE-22 (path traversal), CWE-94 (code injection), CWE-918 (SSRF), CWE-89 (SQL injection), CWE-400, CWE-200, CWE-79.
+- Bị loại: 7.776 file test/docs, 164 hàm quá dài, 155 file không phân tích được (thường là Python 2), 61 commit không còn trên GitHub, 28 file diff không khớp.
+
+> ⚠️ Hai file này nặng ~190 MB nên **không được commit** (đã có trong `.gitignore`). Chạy lại script để tạo; nếu đã có cache trong `data/raw/github/` thì chỉ mất vài giây.
+>
+> Dữ liệu **chưa làm sạch**: có 4.475 cặp trùng nhau (một commit vá cho nhiều CVE) và vài commit refactor lớn sinh ra hàng nghìn hàm (vd. `GHSA-5r2p-pjr8-7fh7`: 2.331 hàm). Đây là việc của bước làm sạch.
+
+### 2.3. Bộ dữ liệu cũ
 
 File: [`data/data.csv`](data/data.csv). Mã hoá UTF-8, phân cách bằng dấu phẩy. Model hiện tại được train từ file này.
 
@@ -229,7 +274,7 @@ Lưu ý:
 | Hạng mục | Trạng thái |
 |---|---|
 | Thu thập danh sách lỗ hổng | 🟢 Xong: `crawler/collect.py`, 7.182 lỗ hổng từ OSV |
-| Lấy code trước/sau commit vá | 🔴 Chưa làm |
+| Lấy code trước/sau commit vá | 🟢 Xong: `crawler/extract_functions.py` |
 | Gán CWE | 🟢 Có sẵn từ GHSA cho 90% lỗ hổng |
 | Làm sạch, kiểm tra thủ công | 🔴 Chưa làm |
 | Thống kê bộ dữ liệu | 🟡 Sơ bộ |
