@@ -1,0 +1,37 @@
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+.pytest_cache/
+*.egg-info/
+
+# ---------- Node / VS Code extension ----------
+node_modules/
+out/
+dist/
+*.vsix
+.vscode-test/
+
+# Editor settings riêng của từng máy (giữ lại .vscode của extension để F5 chạy được)
+/.vscode/
+/codeBERT/.vscode/
+
+# ---------- Model / training artifacts ----------
+# Model chính codebert_vuln/model.safetensors được quản lý bằng Git LFS (.gitattributes).
+# Checkpoint tạm khi train thì không commit.
+checkpoints/
+runs/
+wandb/
+*.ckpt
+
+# ---------- Secrets ----------
+.env
+.env.*
+
+# ---------- OS ----------
+.DS_Store
+Thumbs.db
+desktop.ini
