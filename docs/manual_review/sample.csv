@@ -1,0 +1,2269 @@
+﻿stt,pair_id,ID,cwe,severity,function,file,commit_url,advisory_url,diff,lien_quan,ghi_chu
+1,P001951,CVE-2022-2888,CWE-613,medium,UserManager.find_user,src/octoprint/access/users.py,https://github.com/octoprint/octoprint/commit/40e6217ac1a85cc5ed592873ae49db01d3005da4,https://osv.dev/vulnerability/CVE-2022-2888,"--- truoc_khi_va
++++ sau_khi_va
+@@ -1,6 +1,9 @@
+-    def find_user(self, userid=None, session=None):
++    def find_user(self, userid=None, session=None, fresh=False):
++        self._cleanup_sessions()
++
+         if session is not None and session in self._session_users_by_session:
+             user = self._session_users_by_session[session]
+             if userid is None or userid == user.get_id():
++                user.touch()
+                 return user
+ 
+",,
+2,P005234,CVE-2026-115878,CWE-502 | CWE-94,high,_pack_pos_dict,stanza/utils/lemma/convert_lemma_dict.py,https://github.com/stanfordnlp/stanza/commit/b21e1c9b47b4fccff21d3b0a6c0687a19410c2f0,https://osv.dev/vulnerability/CVE-2026-115878,"--- truoc_khi_va
++++ sau_khi_va
+@@ -1,5 +1,5 @@
+ def _pack_pos_dict(pos_dict):
+-    """"""Serialize pos_dict to gzip-compressed pickle bytes.""""""
+-    raw = pickle.dumps(pos_dict, protocol=4)
++    """"""Serialize pos_dict to gzip-compressed JSON bytes.""""""
++    raw = orjson.dumps(pos_dict)
+     buf = io.BytesIO()
+     with gzip.GzipFile(fileobj=buf, mode=""wb"", compresslevel=9) as gz:
+",,
+3,P008233,GHSA-32gv-6cf3-wcmq,,critical,_GenericHTTPChannelProtocol.dataReceived,src/twisted/web/http.py,https://github.com/twisted/twisted/commit/a40ab1ce5210f231abe7a448a54d7e88e48f2d5d,https://osv.dev/vulnerability/GHSA-32gv-6cf3-wcmq,"--- truoc_khi_va
++++ sau_khi_va
+@@ -21,5 +21,9 @@
+                 # from the transport so that the H2Connection can register
+                 # itself if possible.
+-                self._channel._networkProducer.unregisterProducer()
++                networkProducer = self._channel._networkProducer
++                networkProducer.unregisterProducer()
++
++                # Cancel the old channel's timeout.
++                self._channel.setTimeout(None)
+ 
+                 # Cancel the old channel's timeout.
+@@ -34,4 +38,9 @@
+                 self._channel.callLater = self._callLater
+                 self._channel.makeConnection(transport)
++
++                # Register the H2Connection as the transport's
++                # producer, so that the transport can apply back
++                # pressure.
++                networkProducer.registerProducer(self._channel, True)
+             else:
+                 # Only HTTP/2 and HTTP/1.1 are supported right now.
+",,
+4,P008385,GHSA-g5ff-637f-6q2m,CWE-20 | CWE-22,high,embedding,litellm/llms/oobabooga/chat/oobabooga.py,https://github.com/berriai/litellm/commit/065faf6e695be64a1a367601271839914e4a6621,https://osv.dev/vulnerability/GHSA-g5ff-637f-6q2m,"--- truoc_khi_va
++++ sau_khi_va
+@@ -10,5 +10,5 @@
+ ):
+     # Create completion URL
+-    if ""https"" in model:
++    if model.startswith((""http://"", ""https://"")):
+         embeddings_url = model
+     elif api_base:
+",,
+5,P001681,CVE-2021-41265,CWE-287,high,BaseSecurityManager.auth_ldap_server,flask_appbuilder/security/manager.py,https://github.com/dpgaspar/flask-appbuilder/commit/eba517aab121afa3f3f2edb011ec6bc4efd61fbc,https://osv.dev/vulnerability/CVE-2021-41265,"--- truoc_khi_va
++++ sau_khi_va
+@@ -1,3 +1,3 @@
+     @property
+-    def auth_ldap_server(self):
++    def auth_ldap_server(self) -> str:
+         return self.appbuilder.get_app.config[""AUTH_LDAP_SERVER""]",,
+6,P003658,CVE-2024-6839,CWE-41,medium,parse_resources,flask_cors/core.py,https://github.com/corydolphin/flask-cors/commit/e970988bea563e05e8b8f53fa7bcc134b5bf5c5f,https://osv.dev/vulnerability/CVE-2024-6839,"--- truoc_khi_va
++++ sau_khi_va
+@@ -5,12 +5,15 @@
+         resources = [(re_fix(k), v) for k, v in resources.items()]
+ 
+-        # Sort by regex length to provide consistency of matching and
+-        # to provide a proxy for specificity of match. E.G. longer
+-        # regular expressions are tried first.
+-        def pattern_length(pair):
+-            maybe_regex, _ = pair
+-            return len(get_regexp_pattern(maybe_regex))
++        # Sort patterns with static (literal) paths first, then by regex specificity
++        def sort_key(pair):
++            pattern, _ = pair
++            if isinstance(pattern, RegexObject):
++                return (1, 0, pattern.pattern.count(""/""), -len(pattern.pattern))
++            elif probably_regex(pattern):
++                return (1, 1, pattern.count(""/""), -len(pattern))
++            else:
++                return (0, 0, pattern.count(""/""), -len(pattern))
+ 
+-        return sorted(resources, key=pattern_length, reverse=True)
++        return sorted(resources, key=sort_key)
+ 
+     elif isinstance(resources, str):
+",,
+7,P006891,CVE-2026-49264,CWE-79,medium,Client.prepare_token_revocation_request,oauthlib/oauth2/rfc6749/clients/base.py,https://github.com/oauthlib/oauthlib/commit/c888359f3c42bec235b2c5caab2069c9ed62457c,https://osv.dev/vulnerability/CVE-2026-49264,"--- truoc_khi_va
++++ sau_khi_va
+@@ -1,4 +1,4 @@
+     def prepare_token_revocation_request(self, revocation_url, token,
+-                                         token_type_hint=""access_token"", body='', callback=None, **kwargs):
++                                         token_type_hint=""access_token"", body='', **kwargs):
+         """"""Prepare a token revocation request.
+ 
+@@ -9,11 +9,6 @@
+             must provide ``token_type_hint=None``.
+         :param body:
+-        :param callback: A jsonp callback such as ``package.callback`` to be invoked
+-            upon receiving the response. Not that it should not include a () suffix.
+         :param kwargs: Additional parameters to included in the request.
+         :returns: The prepared request tuple with (url, headers, body).
+-
+-        Note that JSONP request may use GET requests as the parameters will
+-        be added to the request URL query as opposed to the request body.
+ 
+         An example of a revocation request
+@@ -28,19 +23,4 @@
+             token=45ghiukldjahdnhzdauz&token_type_hint=refresh_token
+ 
+-        An example of a jsonp revocation request
+-
+-        .. code-block:: http
+-
+-            GET /revoke?token=agabcdefddddafdd&callback=package.myCallback HTTP/1.1
+-            Host: server.example.com
+-            Content-Type: application/x-www-form-urlencoded
+-            Authorization: Basic czZCaGRSa3F0MzpnWDFmQmF0M2JW
+-
+-        and an error response
+-
+-        .. code-block:: javascript
+-
+-            package.myCallback({""error"":""unsupported_token_type""});
+-
+         Note that these requests usually require client credentials, client_id in
+         the case for public clients and provider specific authentication
+@@ -51,4 +31,4 @@
+ 
+         return prepare_token_revocation_request(revocation_url, token,
+-                                                token_type_hint=token_type_hint, body=body, callback=callback,
++                                                token_type_hint=token_type_hint, body=body,
+                                                 **kwargs)",,
+8,P008042,CVE-2026-84377,CWE-918,medium,image_generation,litellm/proxy/image_endpoints/endpoints.py,https://github.com/berriai/litellm/commit/820f247a6abba55cd87d130bef7bba7be3b29d37,https://osv.dev/vulnerability/CVE-2026-84377,"--- truoc_khi_va
++++ sau_khi_va
+@@ -23,4 +23,5 @@
+     model: str | None = None,
+ ):
++    from litellm.proxy.litellm_pre_call_utils import reject_url_valued_destination
+     from litellm.proxy.proxy_server import (
+         add_litellm_data_to_request,
+@@ -48,4 +49,7 @@
+             proxy_config=proxy_config,
+         )
++
++        if isinstance(model, str):
++            reject_url_valued_destination(""model"", model)
+ 
+         data[""model""] = (
+",,
+9,P007226,CVE-2026-55786,CWE-306 | CWE-78,high,main,src/core/api/server.py,https://github.com/flytohub/flyto-core/commit/db7f116b1d3c5dcf94aded00d14118f81f3e225e,https://osv.dev/vulnerability/CVE-2026-55786,"--- truoc_khi_va
++++ sau_khi_va
+@@ -9,4 +9,7 @@
+     logger.info(""Starting flyto-core Execution API v%s on %s:%d"", SERVER_VERSION, host, port)
+ 
++    # create_app() runs init_auth(); enforce the bind posture before we expose
++    # the socket — a non-loopback bind without active auth is refused, not warned.
+     app = create_app(port=port)
++    enforce_bind_policy(host)
+     uvicorn.run(app, host=host, port=port)",,
+10,P003931,CVE-2025-31116,CWE-918,medium,_check_url,mobsf/StaticAnalyzer/views/android/manifest_analysis.py,https://github.com/mobsf/mobile-security-framework-mobsf/commit/4b8bab5a9858c69fe13be4631b82d82186e0d3bd,https://osv.dev/vulnerability/CVE-2025-31116,"--- truoc_khi_va
++++ sau_khi_va
+@@ -13,4 +13,12 @@
+ 
+         for url in urls:
++            # Additional checks to ensure that
++            # the final path is WELL_KNOWN_PATH
++            purl = urlparse(url)
++            if (purl.path != WELL_KNOWN_PATH
++                or len(purl.query) > 0
++                    or len(purl.params) > 0):
++                logger.warning('Invalid Assetlinks URL: %s', url)
++                continue
+             r = requests.get(url,
+                              timeout=5,
+",,
+11,P000041,CVE-2011-4138,CWE-20,high,URLValidator.__call__,django/core/validators.py,https://github.com/django/django/commit/1a76dbefdfc60e2d5954c0ba614c3d054ba9c3f0,https://osv.dev/vulnerability/CVE-2011-4138,"--- truoc_khi_va
++++ sau_khi_va
+@@ -18,4 +18,5 @@
+             url = value
+ 
++        #This is deprecated and will be removed in a future release.
+         if self.verify_exists:
+             headers = {
+@@ -30,19 +31,34 @@
+                 _(u'This URL appears to be a broken link.'), code='invalid_link')
+             try:
+-                req = HeadRequest(url, None, headers)
+-                u = urllib2.urlopen(req)
++                req = urllib2.Request(url, None, headers)
++                req.get_method = lambda: 'HEAD'
++                #Create an opener that does not support local file access
++                opener = urllib2.OpenerDirector()
++
++                #Don't follow redirects, but don't treat them as errors either
++                error_nop = lambda *args, **kwargs: True
++                http_error_processor = urllib2.HTTPErrorProcessor()
++                http_error_processor.http_error_301 = error_nop
++                http_error_processor.http_error_302 = error_nop
++                http_error_processor.http_error_307 = error_nop
++
++                handlers = [urllib2.UnknownHandler(),
++                            urllib2.HTTPHandler(),
++                            urllib2.HTTPDefaultErrorHandler(),
++                            urllib2.FTPHandler(),
++                            http_error_processor]
++                try:
++                    import ssl
++                    handlers.append(urllib2.HTTPSHandler())
++                except:
++                    #Python isn't compiled with SSL support
++                    pass
++                map(opener.add_handler, handlers)
++                if platform.python_version_tuple() >= (2, 6):
++                    opener.open(req, timeout=10)
++                else:
++                    opener.open(req)
+             except ValueError:
+                 raise ValidationError(_(u'Enter a valid URL.'), code='invalid')
+-            except urllib2.HTTPError, e:
+-                if e.code in (405, 501):
+-                    # Try a GET request (HEAD refused)
+-                    # See also: http://www.w3.org/Protocols/rfc2616/rfc2616.html
+-                    try:
+-                        req = urllib2.Request(url, None, headers)
+-                        u = urllib2.urlopen(req)
+-                    except:
+-                        raise broken_error
+-                else:
+-                    raise broken_error
+             except: # urllib2.URLError, httplib.InvalidURL, etc.
+                 raise broken_error",,
+12,P001322,CVE-2020-36962,CWE-1236,critical,process_event_export,tendenci/apps/events/utils.py,https://github.com/tendenci/tendenci/commit/3e37622cac81440c5a1f97c39f112a2cf4a5450c,https://osv.dev/vulnerability/CVE-2020-36962,"--- truoc_khi_va
++++ sau_khi_va
+@@ -110,4 +110,5 @@
+                 value = event_d[field]
+             value = str(value).replace(os.linesep, ' ').rstrip()
++            value = escape_csv(value)
+             data_row.append(value)
+ 
+@@ -118,4 +119,5 @@
+                 value = place_d[field]
+                 value = str(value).replace(os.linesep, ' ').rstrip()
++                value = escape_csv(value)
+                 data_row.append(value)
+ 
+@@ -130,4 +132,5 @@
+                     value = conf_d[field]
+                 value = str(value).replace(os.linesep, ' ').rstrip()
++                value = escape_csv(value)
+                 data_row.append(value)
+ 
+@@ -139,4 +142,5 @@
+                     value = speaker_d[field]
+                     value = str(value).replace(os.linesep, ' ').rstrip()
++                    value = escape_csv(value)
+                     data_row.append(value)
+ 
+@@ -154,4 +158,5 @@
+                     value = organizer_d[field]
+                     value = str(value).replace(os.linesep, ' ').rstrip()
++                    value = escape_csv(value)
+                     data_row.append(value)
+ 
+@@ -173,4 +178,5 @@
+                         value = pricing_d[field]
+                     value = str(value).replace(os.linesep, ' ').rstrip()
++                    value = escape_csv(value)
+                     data_row.append(value)
+ 
+",,
+13,P001814,CVE-2022-2054,CWE-77 | CWE-94,high,main,nuitka/__main__.py,https://github.com/nuitka/nuitka/commit/09647745d7cbb6ff32f9fa948f19d5558b32bcad,https://osv.dev/vulnerability/CVE-2022-2054,"--- truoc_khi_va
++++ sau_khi_va
+@@ -11,6 +11,6 @@
+     if ""NUITKA_PYTHONPATH"" in os.environ:
+         # Restore the PYTHONPATH gained from the site module, that we chose not
+-        # to have imported. pylint: disable=eval-used
+-        sys.path = eval(os.environ[""NUITKA_PYTHONPATH""])
++        # to have imported during compilation.
++        sys.path = ast.literal_eval(os.environ[""NUITKA_PYTHONPATH""])
+         del os.environ[""NUITKA_PYTHONPATH""]
+     else:
+@@ -71,18 +71,15 @@
+     if ""NUITKA_NAMESPACES"" in os.environ:
+         # Restore the detected name space packages, that were force loaded in
+-        # site.py, and will need a free pass later on. pylint: disable=eval-used
+-
++        # site.py, and will need a free pass later on
+         from nuitka.importing.PreloadedPackages import setPreloadedPackagePaths
+ 
+-        setPreloadedPackagePaths(eval(os.environ[""NUITKA_NAMESPACES""]))
++        setPreloadedPackagePaths(ast.literal_eval(os.environ[""NUITKA_NAMESPACES""]))
+         del os.environ[""NUITKA_NAMESPACES""]
+ 
+     if ""NUITKA_PTH_IMPORTED"" in os.environ:
+         # Restore the packages that the "".pth"" files asked to import.
+-        # pylint: disable=eval-used
+-
+         from nuitka.importing.PreloadedPackages import setPthImportedPackages
+ 
+-        setPthImportedPackages(eval(os.environ[""NUITKA_PTH_IMPORTED""]))
++        setPthImportedPackages(ast.literal_eval(os.environ[""NUITKA_PTH_IMPORTED""]))
+         del os.environ[""NUITKA_PTH_IMPORTED""]
+ 
+",,
+14,P004706,CVE-2026-105315,CWE-95,high,ElasticsearchSearchBackend._to_python,haystack/backends/elasticsearch_backend.py,https://github.com/django-haystack/django-haystack/commit/eb05f193c9771a68dcc8cfac6674a0d48a52ee9d,https://osv.dev/vulnerability/CVE-2026-105315,"--- truoc_khi_va
++++ sau_khi_va
+@@ -25,5 +25,5 @@
+             # This is slightly gross but it's hard to tell otherwise what the
+             # string's original type might have been. Be careful who you trust.
+-            converted_value = eval(value)
++            converted_value = ast.literal_eval(value)
+ 
+             # Try to handle most built-in types.
+",,
+15,P001606,CVE-2021-38540,CWE-306,critical,VariableModelView.varimport,airflow/www/views.py,https://github.com/apache/airflow/commit/bcec1df703cd4a01520a90c3f801cca6f97d9bfd,https://osv.dev/vulnerability/CVE-2021-38540,"--- truoc_khi_va
++++ sau_khi_va
+@@ -1,3 +1,4 @@
+     @expose('/varimport', methods=[""POST""])
++    @auth.has_access([(permissions.ACTION_CAN_CREATE, permissions.RESOURCE_VARIABLE)])
+     @action_logging
+     def varimport(self):
+",,
+16,P007367,CVE-2026-59821,CWE-94,low,get_favicon,litellm/proxy/proxy_server.py,https://github.com/berriai/litellm/commit/e50b4486d0f7aa0497185a1ebcdd2c91f1769eba,https://osv.dev/vulnerability/CVE-2026-59821,"--- truoc_khi_va
++++ sau_khi_va
+@@ -5,7 +5,5 @@
+ 
+     current_dir = os.path.dirname(os.path.abspath(__file__))
+-    default_favicon = os.path.join(
+-        current_dir, ""_experimental"", ""out"", ""favicon.ico""
+-    )
++    default_favicon = os.path.join(current_dir, ""_experimental"", ""out"", ""favicon.ico"")
+ 
+     favicon_url = os.getenv(""LITELLM_FAVICON_URL"", """")
+@@ -14,7 +12,5 @@
+         if os.path.exists(default_favicon):
+             return FileResponse(default_favicon, media_type=""image/x-icon"")
+-        raise HTTPException(
+-            status_code=404, detail=""Default favicon not found""
+-        )
++        raise HTTPException(status_code=404, detail=""Default favicon not found"")
+ 
+     if favicon_url.startswith((""http://"", ""https://"")):
+@@ -31,7 +27,5 @@
+             response = await async_client.get(favicon_url)
+             if response.status_code == 200:
+-                content_type = response.headers.get(
+-                    ""content-type"", ""image/x-icon""
+-                )
++                content_type = response.headers.get(""content-type"", ""image/x-icon"")
+                 return Response(
+                     content=response.content,
+@@ -45,10 +39,6 @@
+                 )
+                 if os.path.exists(default_favicon):
+-                    return FileResponse(
+-                        default_favicon, media_type=""image/x-icon""
+-                    )
+-                raise HTTPException(
+-                    status_code=404, detail=""Favicon not found""
+-                )
++                    return FileResponse(default_favicon, media_type=""image/x-icon"")
++                raise HTTPException(status_code=404, detail=""Favicon not found"")
+         except HTTPException:
+             raise
+@@ -58,10 +48,6 @@
+             )
+             if os.path.exists(default_favicon):
+-                return FileResponse(
+-                    default_favicon, media_type=""image/x-icon""
+-                )
+-            raise HTTPException(
+-                status_code=404, detail=""Favicon not found""
+-            )
++                return FileResponse(default_favicon, media_type=""image/x-icon"")
++            raise HTTPException(status_code=404, detail=""Favicon not found"")
+     else:
+         if os.path.exists(favicon_url):
+@@ -69,5 +55,3 @@
+         if os.path.exists(default_favicon):
+             return FileResponse(default_favicon, media_type=""image/x-icon"")
+-        raise HTTPException(
+-            status_code=404, detail=""Favicon not found""
+-        )+        raise HTTPException(status_code=404, detail=""Favicon not found"")",,
+17,P000188,CVE-2013-0282,CWE-287,medium,Auth.authenticate,keystone/token/controllers.py,https://github.com/openstack/keystone/commit/9572bfc393f66f5ce3b44c0a77a9e29cc0374c6f,https://osv.dev/vulnerability/CVE-2013-0282,"--- truoc_khi_va
++++ sau_khi_va
+@@ -50,41 +50,8 @@
+                                                     expiry)
+ 
+-        # If the user is disabled don't allow them to authenticate
+-        if not user_ref.get('enabled', True):
+-            msg = 'User is disabled: %s' % user_ref['id']
+-            LOG.warning(msg)
+-            raise exception.Unauthorized(msg)
+-
+-        # If the user's domain is disabled don't allow them to authenticate
+-        # TODO(dolph): remove this check after default-domain migration
+-        if user_ref.get('domain_id') is not None:
+-            user_domain_ref = self.identity_api.get_domain(
+-                context,
+-                user_ref['domain_id'])
+-            if user_domain_ref and not user_domain_ref.get('enabled', True):
+-                msg = 'Domain is disabled: %s' % user_domain_ref['id']
+-                LOG.warning(msg)
+-                raise exception.Unauthorized(msg)
++        # FIXME(dolph): domains will not be validated, as we just removed them
++        core.validate_auth_info(self, context, user_ref, tenant_ref)
+ 
+         if tenant_ref:
+-            # If the project is disabled don't allow them to authenticate
+-            if not tenant_ref.get('enabled', True):
+-                msg = 'Tenant is disabled: %s' % tenant_ref['id']
+-                LOG.warning(msg)
+-                raise exception.Unauthorized(msg)
+-
+-            # If the project's domain is disabled don't allow them to
+-            # authenticate
+-            # TODO(dolph): remove this check after default-domain migration
+-            if tenant_ref.get('domain_id') is not None:
+-                project_domain_ref = self.identity_api.get_domain(
+-                    context,
+-                    tenant_ref['domain_id'])
+-                if (project_domain_ref and
+-                        not project_domain_ref.get('enabled', True)):
+-                    msg = 'Domain is disabled: %s' % project_domain_ref['id']
+-                    LOG.warning(msg)
+-                    raise exception.Unauthorized(msg)
+-
+             catalog_ref = self.catalog_api.get_catalog(
+                 context=context,
+",,
+18,P008032,CVE-2026-84311,CWE-834,medium,PageObject._extract_text,pypdf/_page.py,https://github.com/py-pdf/pypdf/commit/d91ab705fd81ed1a9cec175c6958600dea1a4942,https://osv.dev/vulnerability/CVE-2026-84311,"--- truoc_khi_va
++++ sau_khi_va
+@@ -11,4 +11,5 @@
+         *,
+         known_ids: Optional[set[int]] = None,
++        traversal_state: Optional[_TraversalState] = None
+     ) -> str:
+         """"""
+@@ -23,4 +24,6 @@
+         if known_ids is None:
+             known_ids = set()
++        if traversal_state is None:
++            traversal_state = _TraversalState()
+ 
+         extractor = TextExtraction()
+@@ -119,29 +122,17 @@
+                     pass
+                 try:
+-                    xobj = cast(DictionaryObject, resources_dict[""/XObject""])
+-                    xform = cast(EncodedStreamObject, xobj[operands[0]])
+-                    if xform[""/Subtype""] != NameObject(""/Image""):
+-                        xform_id = id(xform)
+-                        if xform_id in known_ids:
+-                            logger_warning(
+-                                ""Detected cyclic form XObject reference, skipping %(operand)s."",
+-                                source=__name__,
+-                                operand=operands[0]
+-                            )
+-                            text = """"
+-                        else:
+-                            known_ids.add(xform_id)
+-                            try:
+-                                text = self.extract_xform_text(
+-                                    xform,
+-                                    orientations,
+-                                    space_width,
+-                                    visitor_operand_before,
+-                                    visitor_operand_after,
+-                                    visitor_text,
+-                                    known_ids=known_ids,
+-                                )
+-                            finally:
+-                                known_ids.discard(xform_id)
++                    xform_text = self._extract_text__xform(
++                        resources_dict=resources_dict,
++                        operands=operands,
++                        orientations=orientations,
++                        space_width=space_width,
++                        visitor_operand_before=visitor_operand_before,
++                        visitor_operand_after=visitor_operand_after,
++                        visitor_text=visitor_text,
++                        known_ids=known_ids,
++                        traversal_state=traversal_state
++                    )
++                    if xform_text is not None:
++                        text = xform_text
+                         extractor.output += text
+                         if visitor_text is not None:
+",,
+19,P005148,CVE-2026-114610,CWE-400,medium,SVGObject.build_image,fpdf/svg.py,https://github.com/py-pdf/fpdf2/commit/d7bd1061205d50da6a541dadfdb9d66beb763f2f,https://osv.dev/vulnerability/CVE-2026-114610,"--- truoc_khi_va
++++ sau_khi_va
+@@ -1,4 +1,5 @@
+     @force_nodocument
+     def build_image(self, image: ""Element"") -> ""SVGImage"":
++        self._record_resolved_elements(1)
+         href = None
+         for key in xmlns_lookup(""xlink"", ""href""):
+",,
+20,P003444,CVE-2024-45034,CWE-250,high,initialize,airflow/settings.py,https://github.com/apache/airflow/commit/03e01e76d2203d37aa645096df195b4328665f6d,https://osv.dev/vulnerability/CVE-2024-45034,"--- truoc_khi_va
++++ sau_khi_va
+@@ -2,5 +2,5 @@
+     """"""Initialize Airflow with all the settings from this file.""""""
+     configure_vars()
+-    prepare_syspath()
++    prepare_syspath_for_config_and_plugins()
+     configure_policy_plugin_manager()
+     # Load policy plugins _before_ importing airflow_local_settings, as Pluggy uses LIFO and we want anything
+@@ -8,4 +8,5 @@
+     load_policy_plugins(POLICY_PLUGIN_MANAGER)
+     import_local_settings()
++    prepare_syspath_for_dags_folder()
+     global LOGGING_CLASS_PATH
+     LOGGING_CLASS_PATH = configure_logging()
+",,
+21,P006508,CVE-2026-34726,CWE-22,medium,Worker.template_copy_root,copier/_main.py,https://github.com/copier-org/copier/commit/cb80a3ffc9c3787de3ed837e04ca29a0ff8ca3df,https://osv.dev/vulnerability/CVE-2026-34726,"--- truoc_khi_va
++++ sau_khi_va
+@@ -6,3 +6,6 @@
+         """"""
+         subdir = self._render_string(self.template.subdirectory) or """"
+-        return self.template.local_abspath / subdir+        path = (self.template.local_abspath / subdir).resolve()
++        if not path.is_relative_to(self.template.local_abspath):
++            raise ForbiddenPathError(path=Path(subdir))
++        return path",,
+22,P004120,CVE-2025-55178,CWE-20,medium,get_distribution_template,llama_stack/distributions/open-benchmark/open_benchmark.py,https://github.com/llamastack/llama-stack/commit/efdb5558b8dcab4d141678bfed0a405e2f312b6f,https://osv.dev/vulnerability/CVE-2025-55178,"--- truoc_khi_va
++++ sau_khi_va
+@@ -112,11 +112,4 @@
+         ),
+         DatasetInput(
+-            dataset_id=""bfcl"",
+-            purpose=DatasetPurpose.eval_messages_answer,
+-            source=URIDataSource(
+-                uri=""huggingface://datasets/llamastack/bfcl_v3?split=train"",
+-            ),
+-        ),
+-        DatasetInput(
+             dataset_id=""ifeval"",
+             purpose=DatasetPurpose.eval_messages_answer,
+@@ -154,9 +147,4 @@
+             dataset_id=""math_500"",
+             scoring_functions=[""basic::regex_parser_math_response""],
+-        ),
+-        BenchmarkInput(
+-            benchmark_id=""meta-reference-bfcl"",
+-            dataset_id=""bfcl"",
+-            scoring_functions=[""basic::bfcl""],
+         ),
+         BenchmarkInput(
+",,
+23,P005696,CVE-2026-129227,CWE-674,medium,Tree.fromlist,nltk/tree/tree.py,https://github.com/nltk/nltk/commit/ae4c5c900a81608026a43bd4ed17ff048c447c8c,https://osv.dev/vulnerability/CVE-2026-129227,"--- truoc_khi_va
++++ sau_khi_va
+@@ -1,17 +1,29 @@
+     @classmethod
+-    def fromlist(cls, l):
++    def fromlist(cls, l, _depth=0, max_depth=None):
+         """"""
+         :type l: list
+         :param l: a tree represented as nested lists
+-
++        :param int _depth: current recursion depth (internal)
++        :param int max_depth: maximum nesting depth; defaults to ``MAX_TREE_DEPTH``
+         :return: A tree corresponding to the list representation ``l``.
+         :rtype: Tree
+ 
+-        Convert nested lists to a NLTK Tree
++        Convert nested lists to an NLTK Tree
+         """"""
++        if max_depth is None:
++            max_depth = MAX_TREE_DEPTH
++        if _depth > max_depth:
++            raise ValueError(
++                f""Tree nesting depth exceeds MAX_TREE_DEPTH ""
++                f""({MAX_TREE_DEPTH}); the input may be adversarially ""
++                ""deep. Raise nltk.tree.tree.MAX_TREE_DEPTH to allow it.""
++            )
+         if type(l) == list and len(l) > 0:
+             label = repr(l[0])
+             if len(l) > 1:
+-                return Tree(label, [cls.fromlist(child) for child in l[1:]])
++                children = []
++                for child in l[1:]:
++                    children.append(cls.fromlist(child, _depth + 1, max_depth))
++                return Tree(label, children)
+             else:
+                 return label",,
+24,P005843,CVE-2026-16584,CWE-455,high,call_aws_helper,src/aws-api-mcp-server/awslabs/aws_api_mcp_server/server.py,https://github.com/awslabs/mcp/commit/ab1bbebc097d674c1cdd4bd75a8f313be18473bf,https://osv.dev/vulnerability/CVE-2026-16584,"--- truoc_khi_va
++++ sau_khi_va
+@@ -37,24 +37,21 @@
+ 
+     try:
+-        # Check security policy
+-        if READ_OPERATIONS_INDEX is not None:
+-            policy_decision = check_security_policy(ir, READ_OPERATIONS_INDEX, ctx)
++        # Check security policy.
++        if READ_OPERATIONS_INDEX is None:
++            error_message = (
++                'Execution of this operation is denied because the security policy '
++                'enforcement data failed to initialize.'
++            )
++            await ctx.error(error_message)
++            raise AwsApiMcpError(error_message)
+ 
+-            if policy_decision == PolicyDecision.DENY:
+-                error_message = 'Execution of this operation is denied by security policy.'
+-                await ctx.error(error_message)
+-                raise AwsApiMcpError(error_message)
+-            elif policy_decision == PolicyDecision.ELICIT:
+-                await request_consent(cli_command, ctx)
+-        else:
+-            if READ_OPERATIONS_ONLY_MODE:
+-                error_message = (
+-                    'Execution of this operation is not allowed because read only mode is enabled. '
+-                    f'It can be disabled by setting the {READ_ONLY_KEY} environment variable to False.'
+-                )
+-                await ctx.error(error_message)
+-                raise AwsApiMcpError(error_message)
+-            elif REQUIRE_MUTATION_CONSENT:
+-                await request_consent(cli_command, ctx)
++        policy_decision = check_security_policy(ir, READ_OPERATIONS_INDEX, ctx)
++
++        if policy_decision == PolicyDecision.DENY:
++            error_message = 'Execution of this operation is denied by security policy.'
++            await ctx.error(error_message)
++            raise AwsApiMcpError(error_message)
++        elif policy_decision == PolicyDecision.ELICIT:
++            await request_consent(cli_command, ctx)
+ 
+         if ir.command and ir.command.is_help_operation:
+",,
+25,P006166,CVE-2026-27809,CWE-190 | CWE-409 | CWE-617 | CWE-704 | CWE-755 | CWE-789,critical,decode,src/psd_tools/compression/rle.py,https://github.com/psd-tools/psd-tools/commit/6c0a78f195b5942757886a1863793fd5946c1fb1,https://osv.dev/vulnerability/CVE-2026-27809,"--- truoc_khi_va
++++ sau_khi_va
+@@ -3,4 +3,9 @@
+ 
+     Apple PackBits RLE decoder.
++
++    Tolerant implementation: runs that would exceed *size* are clipped at the
++    row boundary, runs whose input is truncated copy what is available, and any
++    remaining bytes are zero-padded.  The function always returns exactly *size*
++    bytes without raising.
+     """"""
+ 
+@@ -8,29 +13,24 @@
+     length = len(data)
+     data = bytearray(data)
+-    result = bytearray()
++    result = bytearray(size)  # pre-allocated and zero-filled
+ 
+-    if length == 1:
+-        if data[0] != 128:
+-            raise ValueError(""Invalid RLE compression"")
+-        return result
+-
+-    while i < length:
++    while i < length and j < size:
+         i, bit = i + 1, data[i]
+         if bit > 128:
+             bit = 256 - bit
+-            if j + 1 + bit > size:
+-                raise ValueError(""Invalid RLE compression"")
+-            result.extend((data[i : i + 1]) * (1 + bit))
+-            j += 1 + bit
++            if i >= length:  # lone repeat header at end of stream — stop
++                break
++            actual = min(1 + bit, size - j)  # clip at remaining output space
++            result[j : j + actual] = bytes([data[i]]) * actual
++            j += actual
+             i += 1
+         elif bit < 128:
+-            if i + 1 + bit > length or (j + 1 + bit > size):
+-                raise ValueError(""Invalid RLE compression"")
+-            result.extend(data[i : i + 1 + bit])
+-            j += 1 + bit
+-            i += 1 + bit
+-
+-    if size and (len(result) != size):
+-        raise ValueError(""Expected %d bytes but decoded %d bytes"" % (size, j))
++            copy_count = 1 + bit
++            available = length - i
++            actual = min(copy_count, available, size - j)  # clip to input and output
++            result[j : j + actual] = data[i : i + actual]
++            j += actual
++            i += min(copy_count, available)  # advance by declared amount or to end
++        # bit == 128: no-op
+ 
+     return bytes(result)",,
+26,P008414,GHSA-pxh4-856f-4h89,CWE-347,high,HMACAlgorithm.from_jwk,jwt/algorithms.py,https://github.com/jpadilla/pyjwt/commit/af8181ca0bec5e6b372fbba9afbe23702b787ceb,https://osv.dev/vulnerability/GHSA-pxh4-856f-4h89,"--- truoc_khi_va
++++ sau_khi_va
+@@ -14,3 +14,6 @@
+             raise InvalidKeyError(""Not an HMAC key"")
+ 
+-        return base64url_decode(obj[""k""])+        key_bytes = base64url_decode(obj[""k""])
++        if len(key_bytes) == 0:
++            raise InvalidKeyError(""HMAC key must not be empty."")
++        return key_bytes",,
+27,P001250,CVE-2020-26244,CWE-325 | CWE-347,medium,verify_id_token,src/oic/oic/message.py,https://github.com/openidc/pyoidc/commit/62f8d753fa17c8b1f29f8be639cf0b33afb02498,https://osv.dev/vulnerability/CVE-2020-26244,"--- truoc_khi_va
++++ sau_khi_va
+@@ -37,9 +37,11 @@
+     if check_hash:
+         _alg = idt.jws_header[""alg""]
+-        # What if _alg == 'none'
++        if _alg != ""none"":
++            hfunc = ""HS"" + _alg[-3:]
++        else:
++            # This is allowed only for `code` and it needs to be checked by a Client
++            hfunc = None
+ 
+-        hfunc = ""HS"" + _alg[-3:]
+-
+-        if ""access_token"" in instance:
++        if ""access_token"" in instance and hfunc is not None:
+             if ""at_hash"" not in idt:
+                 raise MissingRequiredAttribute(""Missing at_hash property"", idt)
+@@ -47,5 +49,5 @@
+                 raise AtHashError(""Failed to verify access_token hash"", idt)
+ 
+-        if ""code"" in instance:
++        if ""code"" in instance and hfunc is not None:
+             if ""c_hash"" not in idt:
+                 raise MissingRequiredAttribute(""Missing c_hash property"", idt)
+",,
+28,P005577,CVE-2026-128066,CWE-770,medium,ImageFileDirectory_v2.load,src/PIL/TiffImagePlugin.py,https://github.com/python-pillow/pillow/commit/4908edaf7f416616784c7c03d8c1a60153710ffb,https://osv.dev/vulnerability/CVE-2026-128066,"--- truoc_khi_va
++++ sau_khi_va
+@@ -2,4 +2,7 @@
+         self.reset()
+         self._offset = fp.tell()
++        fp.seek(0, io.SEEK_END)
++        file_size = fp.tell()
++        fp.seek(self._offset)
+ 
+         try:
+@@ -9,4 +12,5 @@
+                 else self._unpack(""H"", self._ensure_read(fp, 2))
+             )[0]
++            total_size = 0
+             for i in range(tag_count):
+                 tag, typ, count, data = (
+@@ -34,4 +38,10 @@
+                     if offset >= 2**63:
+                         warnings.warn(""Tag offset too large"")
++                        continue
++                    # Well-formed IFD values should fit within the stream they
++                    # are read from, even before accounting for overlaps.
++                    total_size += size
++                    if total_size > file_size:
++                        warnings.warn(f""Tag data larger than file. Skipping tag {tag}"")
+                         continue
+                     fp.seek(offset)
+",,
+29,P001469,CVE-2021-25963,CWE-79,medium,command_dispatch,shuup/xtheme/views/command.py,https://github.com/shuup/shuup/commit/75714c37e32796eb7cbb0d977af5bcaa26573588,https://osv.dev/vulnerability/CVE-2021-25963,"--- truoc_khi_va
++++ sau_khi_va
+@@ -13,3 +13,3 @@
+         if response:
+             return response
+-    raise Problem(""Error! Unknown command: `%r`"" % command)+    raise Problem(""Error! Unknown command: `%r`"" % escape(command))",,
+30,P004786,CVE-2026-106441,CWE-94,high,Hydra.multirun,hydra/_internal/hydra.py,https://github.com/hydra-ecosystem/hydra/commit/76bfc30ce1f3105416941dd2e3a562568e369120,https://osv.dev/vulnerability/CVE-2026-106441,"--- truoc_khi_va
++++ sau_khi_va
+@@ -20,5 +20,7 @@
+             config=cfg,
+             hydra_context=HydraContext(
+-                config_loader=self.config_loader, callbacks=callbacks
++                config_loader=self.config_loader,
++                callbacks=callbacks,
++                target_whitelist=_get_active_target_whitelist(),
+             ),
+             task_function=task_function,
+",,
+31,P004712,CVE-2026-105697,CWE-78,critical,MCPStdio.build_output,src/lfx/src/lfx/components/deactivated/mcp_stdio.py,https://github.com/langflow-ai/langflow/commit/eba285edf1dd4a33bf23a9cb8113c991fcdf3d1d,https://osv.dev/vulnerability/CVE-2026-105697,"--- truoc_khi_va
++++ sau_khi_va
+@@ -1,4 +1,12 @@
+     async def build_output(self) -> list[Tool]:
+         if self.client.session is None:
++            # This legacy component bypasses update_tools and reads its command directly from
++            # the saved flow. Normalize its historical packed-string input before applying the
++            # same shared executable/argv policy used by current structured configurations.
++            command, args = split_mcp_stdio_command(self.command, None)
++            if not command:
++                msg = ""MCP stdio command is empty""
++                raise ValueError(msg)
++            validate_mcp_stdio_config(command, args, None)
+             self.tools = await self.client.connect_to_server(self.command)
+ 
+",,
+32,P007494,CVE-2026-61667,CWE-89 | CWE-95,critical,DatasetManager.addDatasetAnnotation,src/DIRAC/DataManagementSystem/DB/FileCatalogComponents/DatasetManager/DatasetManager.py,https://github.com/diracgrid/dirac/commit/55ecbd729242ddbe06251b57895873cc468f5a1a,https://osv.dev/vulnerability/CVE-2026-61667,"--- truoc_khi_va
++++ sau_khi_va
+@@ -10,9 +10,10 @@
+         for dataset, annotation in datasets.items():
+             if dataset in datasetDict:
+-                req = ""REPLACE FC_DatasetAnnotations (Annotation,DatasetID) VALUE ('%s',%d)"" % (
++                req = ""REPLACE FC_DatasetAnnotations (Annotation,DatasetID) VALUE (%s,%s)""
++                args = (
+                     annotation,
+                     datasetDict[dataset][""DatasetID""],
+                 )
+-                result = self.db._update(req, conn=connection)
++                result = self.db._update(req, args=args, conn=connection)
+                 if not result[""OK""]:
+                     failed[dataset] = ""Failed to add annotation""
+",,
+33,P002308,CVE-2023-25392,CWE-295,medium,_deploy_image_loaded_to_local_registry,bigflow/deploy.py,https://github.com/allegro/bigflow/commit/7e956661f76907594e8c82e8fb0af76dbea2a0fc,https://osv.dev/vulnerability/CVE-2023-25392,"--- truoc_khi_va
++++ sau_khi_va
+@@ -5,4 +5,5 @@
+     auth_method: AuthorizationType,
+     vault_endpoint: str | None = None,
++    vault_endpoint_verify: str | bool | None = None,
+     vault_secret: str | None = None,
+ ) -> str:
+@@ -12,5 +13,5 @@
+ 
+     logger.info(""Deploying docker image tag=%s auth_method=%s"", docker_image, auth_method)
+-    authenticate_to_registry(auth_method, vault_endpoint, vault_secret)
++    authenticate_to_registry(auth_method, vault_endpoint, vault_secret, vault_endpoint_verify)
+     bf_commons.run_process(['docker', 'push', docker_image])
+     bf_commons.run_process(['docker', 'push', docker_image_latest])
+",,
+34,P005062,CVE-2026-113776,CWE-78 | CWE-94,high,ViaTemplateActivator.instantiate_template,src/virtualenv/activation/via_template.py,https://github.com/pypa/virtualenv/commit/602b26623a724827ff171bf11fef4ad186d01f74,https://osv.dev/vulnerability/CVE-2026-113776,"--- truoc_khi_va
++++ sau_khi_va
+@@ -3,6 +3,7 @@
+         binary = read_binary(self.__module__, template)
+         text = binary.decode(""utf-8"", errors=""strict"")
+-        for key, value in replacements.items():
+-            value_uni = self._repr_unicode(creator, value)
+-            text = text.replace(key, self.quote(value_uni))
+-        return text+        substitutions = self.substitutions(replacements, creator)
++        # one pass over the template, so a placeholder name inside an already quoted value (a path component named
++        # __VIRTUAL_NAME__) stays data instead of being rewritten by a later key from inside the finished literal
++        pattern = re.compile(""|"".join(re.escape(key) for key in sorted(substitutions, key=len, reverse=True)))
++        return pattern.sub(lambda match: substitutions[match.group()], text)",,
+35,P000405,CVE-2014-3539,CWE-502,critical,_SocketReceiver.__init__,rope/base/oi/doa.py,https://github.com/python-rope/rope/commit/b01da7aab5cd02129941d2a900e6e5e3b5f7d4fb,https://osv.dev/vulnerability/CVE-2014-3539,"--- truoc_khi_va
++++ sau_khi_va
+@@ -2,7 +2,9 @@
+         self.server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+         self.data_port = 3037
++        self.key = os.urandom(32)
++
+         while self.data_port < 4000:
+             try:
+-                self.server_socket.bind(('', self.data_port))
++                self.server_socket.bind(('localhost', self.data_port))
+                 break
+             except socket.error:
+",,
+36,P006043,CVE-2026-25580,CWE-918,high,ImageUrl.__init__,pydantic_ai_slim/pydantic_ai/messages.py,https://github.com/pydantic/pydantic-ai/commit/d398bc9d39aecca6530fa7486a410d5cce936301,https://osv.dev/vulnerability/CVE-2026-25580,"--- truoc_khi_va
++++ sau_khi_va
+@@ -5,5 +5,5 @@
+         media_type: str | None = None,
+         identifier: str | None = None,
+-        force_download: bool = False,
++        force_download: ForceDownloadMode = False,
+         vendor_metadata: dict[str, Any] | None = None,
+         kind: Literal['image-url'] = 'image-url',
+",,
+37,P005956,CVE-2026-23877,CWE-25,medium,open_in_file_manager,src/swingmusic/api/folder.py,https://github.com/swingmx/swingmusic/commit/9a915ca62af1502b9550722df82f5d432cb73de3,https://osv.dev/vulnerability/CVE-2026-23877,"--- truoc_khi_va
++++ sau_khi_va
+@@ -5,6 +5,17 @@
+ 
+     Opens the given path in the file manager on the host machine.
++    Path must be within configured root directories.
+     """"""
+-    show_in_file_manager(query.path)
++    # Resolve path to prevent directory traversal
++    resolved_path = Path(query.path).resolve()
++
++    # Validate path is within root directories
++    if not is_path_within_root_dirs(query.path):
++        return {""success"": False, ""error"": ""Path not within allowed directories""}, 403
++
++    if not resolved_path.exists():
++        return {""success"": False, ""error"": ""Path does not exist""}, 404
++
++    show_in_file_manager(str(resolved_path))
+ 
+     return {""success"": True}",,
+38,P007554,CVE-2026-63634,CWE-1286 | CWE-20,medium,_match_transfer_calldata,src/mpp/methods/tempo/intents.py,https://github.com/tempoxyz/pympp/commit/57a750d0d980b8e6c3bea62a40b7621f176ff1f0,https://osv.dev/vulnerability/CVE-2026-63634,"--- truoc_khi_va
++++ sau_khi_va
+@@ -1,7 +1,4 @@
+ def _match_transfer_calldata(call_data_hex: str, request: ChargeRequest) -> bool:
+     """"""Check if ABI-encoded calldata matches the expected transfer parameters.""""""
+-    if len(call_data_hex) < 136:
+-        return False
+-
+     selector = call_data_hex[:8].lower()
+     expected_memo = request.methodDetails.memo
+@@ -10,8 +7,13 @@
+         if selector != TRANSFER_WITH_MEMO_SELECTOR:
+             return False
++        if len(call_data_hex) != TRANSFER_WITH_MEMO_CALLDATA_HEX_LENGTH:
++            return False
+     elif selector == TRANSFER_WITH_MEMO_SELECTOR:
+-        if len(call_data_hex) < 200:
++        if len(call_data_hex) != TRANSFER_WITH_MEMO_CALLDATA_HEX_LENGTH:
+             return False
+-    elif selector != TRANSFER_SELECTOR:
++    elif selector == TRANSFER_SELECTOR:
++        if len(call_data_hex) != TRANSFER_CALLDATA_HEX_LENGTH:
++            return False
++    else:
+         return False
+ 
+@@ -25,6 +27,4 @@
+ 
+     if expected_memo:
+-        if len(call_data_hex) < 200:
+-            return False
+         decoded_memo = ""0x"" + call_data_hex[136:200]
+         memo_clean = expected_memo.lower()
+",,
+39,P006917,CVE-2026-50024,CWE-22 | CWE-23,medium,GitHacker.add_folder,githacker/__main__.py,https://github.com/wangyihang/githacker/commit/5f2a8ba,https://osv.dev/vulnerability/CVE-2026-50024,"--- truoc_khi_va
++++ sau_khi_va
+@@ -2,22 +2,28 @@
+         url = f""{base_url}{folder}""
+         soup = bs4.BeautifulSoup(
+-            requests.get(
+-                url, verify=self.verify,
+-            ).text, features='html.parser',
++            self.session.get(url).text,
++            features='html.parser',
+         )
+-        links = soup.find_all('a')
+-        for link in links:
+-            href = link['href']
+-            if href == '../' or href == '/':
++        for link in soup.find_all('a'):
++            href = link.get('href')
++            if not href or href in ('../', '/'):
+                 continue
+             if href.endswith('/'):
++                # Validate the directory segment before recursing so a
++                # malicious listing cannot drive us off-tree via ""../"" and
++                # cousins like ""....//"".
++                seg = href.rstrip('/')
++                if not _is_safe_path_segment(seg):
++                    logging.warning(
++                        f""Skipping unsafe directory listing entry: {href!r}"",
++                    )
++                    continue
+                 self.add_folder(url, href)
+             else:
+-                file_url = f""{url}{href}""
+-                # The following if statment prevent from access other domain which may lead to CSRF attack.
+-                if file_url.startswith(self.url):
+-                    url_length = len(self.url)
+-                    filepath = file_url[url_length:].strip().replace(
+-                        '..', '',
+-                    ).split('/')
+-                    self.add_task(filepath)+                file_url = urljoin(url, href)
++                if not self._is_same_origin_descendant(file_url):
++                    continue
++                relative = urlparse(file_url).path[len(self._origin_path):]
++                # add_task validates each segment via _is_safe_path_segment,
++                # so empty / "".."" / NUL components are rejected centrally.
++                self.add_task([s for s in relative.split('/') if s])",,
+40,P001485,CVE-2021-29430,CWE-20 | CWE-400 | CWE-770,high,SslComponents.makeTrustRoot,sydent/http/httpcommon.py,https://github.com/matrix-org/sydent/commit/89071a1a754c69a50deac89e6bb74002d4cda19d,https://osv.dev/vulnerability/CVE-2021-29430,"--- truoc_khi_va
++++ sau_khi_va
+@@ -8,5 +8,5 @@
+                 caCert = twisted.internet.ssl.Certificate.loadPEM(fp.read())
+                 fp.close()
+-            except:
++            except Exception:
+                 logger.warn(""Failed to open CA cert file %s"", caCertFilename)
+                 raise
+",,
+41,P006533,CVE-2026-35459,CWE-918,critical,HTTPChunk.get_handle,src/pyload/core/network/http/http_chunk.py,https://github.com/pyload/pyload/commit/33c55da084320430edfd941b60e3da0eb1be9443,https://osv.dev/vulnerability/CVE-2026-35459,"--- truoc_khi_va
++++ sau_khi_va
+@@ -8,4 +8,5 @@
+         self.c.setopt(pycurl.WRITEFUNCTION, self._write_body_callback)
+         self.c.setopt(pycurl.HEADERFUNCTION, self._write_header_callback)
++        self.c.setopt(pycurl.PREREQFUNCTION, self._pre_request_callback)
+ 
+         # request all bytes, since some servers in russia seems to have a defect
+",,
+42,P008166,CVE-2026-94624,CWE-770,medium,P2PSecondaryTierManager._get_or_create_session,vllm/v1/kv_offload/tiering/p2p/manager.py,https://github.com/vllm-project/vllm/commit/93d2cab35e8ae66bbaa1dea1c077986d5a79eb80,https://osv.dev/vulnerability/CVE-2026-94624,"--- truoc_khi_va
++++ sau_khi_va
+@@ -1,24 +1,52 @@
+-    def _get_or_create_session(self, peer_id: str) -> P2PSession:
++    def _get_or_create_session(self, peer_id: str) -> P2PSession | None:
+         """"""Return the existing session for peer_id, or open one outbound.
+ 
+         Consumer-side helper for on_new_request: when ``remote_prefiller``
+-        (PD) or ``remote_kv_source`` (symmetric P2P) is set, the consumer must reach the
+-        producer at peer_id. If we already have a session toward that
+-        peer (from a prior load or a peer-initiated inbound), reuse it;
+-        otherwise open an outbound ControlConnection and build a
++        (PD) or ``remote_kv_source`` (symmetric P2P) is set, the consumer
++        must reach the producer at peer_id. If we already have a session
++        toward that peer (from a prior load or a peer-initiated inbound),
++        reuse it; otherwise open an outbound ControlConnection and build a
+         connected session.
++
++        Returns None if the session could not be created (capacity
++        exceeded or transport error).
+         """"""
+         session = self._sessions.get(peer_id)
+         if session is not None:
+             return session
+-        conn = self._control.connect(peer_id)
+-        session = P2PSession(
+-            peer_id=peer_id,
+-            local_id=self._local_id,
+-            transport=self._data,
+-            local_block_len=self._data.block_len,
+-            local_hash_seed=self._get_hash_seed(),
+-            conn=conn,
+-        )
++
++        max_peers = envs.VLLM_P2P_MAX_PEERS
++        if len(self._sessions) >= max_peers:
++            logger.warning(
++                ""P2P %s: rejecting outbound peer %s — session limit ""
++                ""reached (%d/%d). Set VLLM_P2P_MAX_PEERS to increase."",
++                self._local_id,
++                peer_id,
++                len(self._sessions),
++                max_peers,
++            )
++            return None
++
++        conn = None
++        try:
++            conn = self._control.connect(peer_id)
++            session = P2PSession(
++                peer_id=peer_id,
++                local_id=self._local_id,
++                transport=self._data,
++                local_block_len=self._data.block_len,
++                local_hash_seed=self._get_hash_seed(),
++                conn=conn,
++            )
++        except Exception:
++            logger.exception(
++                ""P2P %s: failed to open connection to %s"",
++                self._local_id,
++                peer_id,
++            )
++            if conn is not None:
++                conn.close()
++            return None
++
+         self._sessions[peer_id] = session
+         return session",,
+43,P001907,CVE-2022-2514,CWE-79,medium,help_page,src/fava/application.py,https://github.com/beancount/fava/commit/ca9e3882c7b5fbf5273ba52340b9fea6a99f3711,https://osv.dev/vulnerability/CVE-2022-2514,"--- truoc_khi_va
++++ sau_khi_va
+@@ -13,8 +13,10 @@
+         active_page=""help"",
+         page_slug=page_slug,
+-        help_html=render_template_string(
+-            html,
+-            beancount_version=beancount_version,
+-            fava_version=fava_version,
++        help_html=Markup(
++            render_template_string(
++                html,
++                beancount_version=beancount_version,
++                fava_version=fava_version,
++            )
+         ),
+         HELP_PAGES=HELP_PAGES,
+",,
+44,P006970,CVE-2026-53710,CWE-693 | CWE-94,critical,main,mcp-servers/python/python_sandbox_server/src/python_sandbox_server/server_fastmcp.py,https://github.com/ibm/mcp-context-forge/commit/63a2900e6301b9c8a483a38d3737a1beb3a7ce89,https://osv.dev/vulnerability/CVE-2026-53710,"--- truoc_khi_va
++++ sau_khi_va
+@@ -16,6 +16,27 @@
+ 
+     if args.transport == ""http"":
+-        logger.info(f""Starting Python Sandbox FastMCP Server on HTTP at {args.host}:{args.port}"")
+-        mcp.run(transport=""http"", host=args.host, port=args.port)
++        if not SANDBOX_API_TOKEN:
++            logger.error(
++                ""SANDBOX_API_TOKEN env var must be set when using HTTP transport. ""
++                ""Generate one with: python -c \""import secrets; print(secrets.token_hex(32))\""""
++            )
++            sys.exit(1)
++        if len(SANDBOX_API_TOKEN) < 32:
++            logger.error(
++                ""SANDBOX_API_TOKEN must be at least 32 characters. ""
++                ""Generate one with: python -c \""import secrets; print(secrets.token_hex(32))\""""
++            )
++            sys.exit(1)
++
++        import uvicorn
++
++        # fastmcp 3.x exposes http_app(); wrap it with auth before handing to uvicorn
++        http_app = mcp.http_app()
++        secured_app = _BearerAuthMiddleware(http_app)
++
++        logger.info(
++            f""Starting Python Sandbox FastMCP Server on HTTP at {args.host}:{args.port} (auth required)""
++        )
++        uvicorn.run(secured_app, host=args.host, port=args.port)
+     else:
+         logger.info(""Starting Python Sandbox FastMCP Server on stdio"")
+",,
+45,P008296,GHSA-785h-76cm-cpmf,CWE-116 | CWE-79,low,TomSelectModelWidget.get_instance_url_context,src/django_tomselect/widgets.py,https://github.com/omenapps/django-tomselect/commit/0990ed36c8874f9d42fa9deff7734bf8dcd46d40,https://osv.dev/vulnerability/GHSA-785h-76cm-cpmf,"--- truoc_khi_va
++++ sau_khi_va
+@@ -10,5 +10,5 @@
+         if self.show_detail and autocomplete_view.detail_url and autocomplete_view.has_permission(request, ""view""):
+             try:
+-                urls[""detail_url""] = reverse(autocomplete_view.detail_url, args=[obj.pk])
++                urls[""detail_url""] = escape(reverse(autocomplete_view.detail_url, args=[obj.pk]))
+             except NoReverseMatch:
+                 package_logger.warning(
+@@ -20,5 +20,5 @@
+         if self.show_update and autocomplete_view.update_url:
+             try:
+-                urls[""update_url""] = reverse(autocomplete_view.update_url, args=[obj.pk])
++                urls[""update_url""] = escape(reverse(autocomplete_view.update_url, args=[obj.pk]))
+             except NoReverseMatch:
+                 package_logger.warning(
+@@ -30,5 +30,5 @@
+         if self.show_delete and autocomplete_view.delete_url:
+             try:
+-                urls[""delete_url""] = reverse(autocomplete_view.delete_url, args=[obj.pk])
++                urls[""delete_url""] = escape(reverse(autocomplete_view.delete_url, args=[obj.pk]))
+             except NoReverseMatch:
+                 package_logger.warning(
+",,
+46,P008045,CVE-2026-84377,CWE-918,medium,ProxyBaseLLMRequestProcessing.common_processing_pre_call_logic,litellm/proxy/common_request_processing.py,https://github.com/berriai/litellm/commit/c898d341c02299cf2506d0d8e84cc67953043593,https://osv.dev/vulnerability/CVE-2026-84377,"--- truoc_khi_va
++++ sau_khi_va
+@@ -144,4 +144,7 @@
+             self.data[_metadata_variable_name][""queue_time_seconds""] = queue_time_seconds
+ 
++        if isinstance(model, str):
++            reject_url_valued_destination(""model"", model)
++
+         self.data[""model""] = (
+             general_settings.get(""completion_model"", None)  # server default
+",,
+47,P006523,CVE-2026-34760,CWE-20,medium,BaseRenderer.warmup,vllm/renderers/base.py,https://github.com/vllm-project/vllm/commit/c7f98b4d0a63b32ed939e2b6dfaa8a626e9b46c4,https://osv.dev/vulnerability/CVE-2026-34760,"--- truoc_khi_va
++++ sau_khi_va
+@@ -5,7 +5,4 @@
+         For chat requests:
+         - Jinja2 template compilation
+-
+-        For multi-modal requests:
+-        - Importing libraries such as librosa triggers JIT compilation.
+         """"""
+         from vllm.entrypoints.chat_utils import ChatTemplateResolutionError
+",,
+48,P004237,CVE-2025-61677,CWE-502,low,Serializable.serialize,src/datachain/data_storage/serializer.py,https://github.com/iterative/datachain/commit/914b95610620d50c8d9bee506ccbfa7d4d57fdc0,https://osv.dev/vulnerability/CVE-2025-61677,"--- truoc_khi_va
++++ sau_khi_va
+@@ -1,6 +1,5 @@
+     def serialize(self) -> str:
+-        """"""
+-        Returns a string representation of clone params.
+-        This is useful for storing the state of an object in environment variable.
+-        """"""
+-        return base64.b64encode(pickle.dumps(self.clone_params())).decode()+        """"""Return a base64-encoded JSON string with registered callable + params.""""""
++        _ensure_default_callables_registered()
++        data = self.clone_params()
++        return base64.b64encode(json.dumps(self._prepare(data)).encode()).decode()",,
+49,P006880,CVE-2026-48891,CWE-200,medium,get_scheduling_dependencies,airflow-core/src/airflow/api_fastapi/core_api/services/ui/dependencies.py,https://github.com/apache/airflow/commit/e61c9bac30a7b1a7f68589629f10c4cb247c683e,https://osv.dev/vulnerability/CVE-2026-48891,"--- truoc_khi_va
++++ sau_khi_va
+@@ -13,4 +13,18 @@
+         if dag_node_id not in nodes_dict:
+             for dep in dependencies:
++                # Skip dependency objects whose edge endpoints reference DAGs
++                # outside the caller's readable set. ``dep.node_id`` /
++                # ``dep.source`` / ``dep.target`` would otherwise embed those
++                # DAG ids in the response even when the top-level filter
++                # above hides the DAG itself.
++                if readable_dag_ids is not None:
++                    referenced_dag_ids: set[str] = set()
++                    if dep.source != dep.dependency_type and "":"" not in dep.source:
++                        referenced_dag_ids.add(dep.source)
++                    if dep.target != dep.dependency_type and "":"" not in dep.target:
++                        referenced_dag_ids.add(dep.target)
++                    if not referenced_dag_ids.issubset(readable_dag_ids):
++                        continue
++
+                 # Add nodes
+                 nodes_dict[dag_node_id] = {""id"": dag_node_id, ""label"": dag, ""type"": ""dag""}
+",,
+50,P007851,CVE-2026-7723,CWE-287,high,stream_events_in,src/prefect/server/api/events.py,https://github.com/prefecthq/prefect/commit/0d3ab3c2d3f9f98abfafdf7b9f6d4f8ed3925e40,https://osv.dev/vulnerability/CVE-2026-7723,"--- truoc_khi_va
++++ sau_khi_va
+@@ -3,7 +3,20 @@
+     """"""Open a WebSocket to stream incoming Events""""""
+ 
+-    websocket = await subscriptions.accept_prefect_socket(websocket)
+-    if not websocket:
+-        return
++    # Check if authentication is configured
++    auth_setting = (
++        auth_setting_secret.get_secret_value()
++        if (auth_setting_secret := get_current_settings().server.api.auth_string)
++        else None
++    )
++
++    if auth_setting:
++        # When auth is configured, require the prefect subprotocol and auth handshake
++        websocket = await subscriptions.accept_prefect_socket(websocket)
++        if not websocket:
++            return
++    else:
++        # When auth is not configured, accept connections without requiring
++        # the prefect subprotocol or auth handshake for backward compatibility
++        await websocket.accept()
+ 
+     try:
+",,
+51,P008404,GHSA-mfjm-vh54-3f96,,medium,CookiesMiddleware.process_response,scrapy/downloadermiddlewares/cookies.py,https://github.com/scrapy/scrapy/commit/e865c4430e58a4faa0e0766b23830f8423d6167a,https://osv.dev/vulnerability/GHSA-mfjm-vh54-3f96,"--- truoc_khi_va
++++ sau_khi_va
+@@ -6,5 +6,7 @@
+         cookiejarkey = request.meta.get(""cookiejar"")
+         jar = self.jars[cookiejarkey]
+-        jar.extract_cookies(response, request)
++        cookies = jar.make_cookies(response, request)
++        self._process_cookies(cookies, jar=jar, request=request)
++
+         self._debug_set_cookie(response, spider)
+ 
+",,
+52,P008486,GHSA-wccx-j62j-r448,CWE-693,high,load,fickling/loader.py,https://github.com/trailofbits/fickling/commit/8c24c6edabceab156cfd41f4d70b650e1cdad1f7,https://osv.dev/vulnerability/GHSA-wccx-j62j-r448,"--- truoc_khi_va
++++ sau_khi_va
+@@ -14,5 +14,5 @@
+         # condition where the file we check is not the same that gets
+         # loaded after the analysis.
+-        return pickle.loads(pickled_data.dumps(), *args, **kwargs)
++        return _original_pickle_loads(pickled_data.dumps(), *args, **kwargs)
+     if pickled_data.has_invalid_opcode:
+         raise UnsafeFileError(
+",,
+53,P000415,CVE-2014-3994,CWE-79,medium,json_dumps,djblets/util/templatetags/djblets_js.py,https://github.com/djblets/djblets/commit/77a68c03cd619a0996f3f37337b8c39ca6643d6e,https://osv.dev/vulnerability/CVE-2014-3994,"--- truoc_khi_va
++++ sau_khi_va
+@@ -6,3 +6,3 @@
+         result = json.dumps(value, indent=indent, cls=DjbletsJSONEncoder)
+ 
+-    return mark_safe(result)+    return mark_safe(force_text(result).translate(_safe_js_escapes))",,
+54,P003678,CVE-2024-8019,CWE-434,critical,_legacy_main,src/lightning/fabric/cli.py,https://github.com/lightning-ai/pytorch-lightning/commit/330af381de88cff17515418a341cbc1f9f127f9a,https://osv.dev/vulnerability/CVE-2024-8019,"--- truoc_khi_va
++++ sau_khi_va
+@@ -6,16 +6,10 @@
+         """"""
+         hparams = sys.argv[1:]
+-        if len(hparams) >= 2 and hparams[0] == ""run"":
+-            if hparams[1] == ""model"":
+-                print(
+-                    ""`lightning run model` is deprecated and will be removed in future versions.""
+-                    "" Please call `fabric run` instead.""
+-                )
+-                _main()
+-                return
+-
+-            from lightning.app.cli.lightning_cli import main as main_cli
+-
+-            main_cli()
++        if len(hparams) >= 2 and hparams[0] == ""run"" and hparams[1] == ""model"":
++            print(
++                ""`lightning run model` is deprecated and will be removed in future versions.""
++                "" Please call `fabric run` instead.""
++            )
++            _main()
+             return
+ 
+",,
+55,P002113,CVE-2022-39348,CWE-79 | CWE-80,medium,HTTPAuthSessionWrapper._authorizedResource,src/twisted/web/_auth/wrapper.py,https://github.com/twisted/twisted/commit/f2f5e81c03f14e253e85fe457e646130780db40b,https://osv.dev/vulnerability/CVE-2022-39348,"--- truoc_khi_va
++++ sau_khi_va
+@@ -19,5 +19,5 @@
+         except BaseException:
+             self._log.failure(""Unexpected failure from credentials factory"")
+-            return ErrorPage(500, None, None)
++            return _UnsafeErrorPage(500, ""Internal Error"", """")
+         else:
+             return util.DeferredResource(self._login(credentials))",,
+56,P000800,CVE-2017-7481,CWE-20,critical,Templar._do_template,lib/ansible/template/__init__.py,https://github.com/ansible/ansible/commit/fd30f5328986f9e1da434474481f32bf918a600c,https://osv.dev/vulnerability/CVE-2017-7481,"--- truoc_khi_va
++++ sau_khi_va
+@@ -53,5 +53,5 @@
+             jvars = AnsibleJ2Vars(self, t.globals)
+ 
+-            new_context = t.new_context(jvars, shared=True)
++            self.cur_context = new_context = t.new_context(jvars, shared=True)
+             rf = t.root_render_func(new_context)
+ 
+",,
+57,P001680,CVE-2021-41265,CWE-287,high,BaseSecurityManager.__init__,flask_appbuilder/security/manager.py,https://github.com/dpgaspar/flask-appbuilder/commit/eba517aab121afa3f3f2edb011ec6bc4efd61fbc,https://osv.dev/vulnerability/CVE-2021-41265,"--- truoc_khi_va
++++ sau_khi_va
+@@ -13,4 +13,5 @@
+         app.config.setdefault(""AUTH_ROLES_MAPPING"", {})
+         app.config.setdefault(""AUTH_ROLES_SYNC_AT_LOGIN"", False)
++        app.config.setdefault(""AUTH_API_LOGIN_ALLOW_MULTIPLE_PROVIDERS"", False)
+ 
+         # LDAP Config
+",,
+58,P007035,CVE-2026-54549,CWE-918,high,try_multiple_download_methods,meta_ads_mcp/core/utils.py,https://github.com/pipeboard-co/meta-ads-mcp/commit/7d9926336bbdac6285a988d043c4ccfe126c94c5,https://osv.dev/vulnerability/CVE-2026-54549,"--- truoc_khi_va
++++ sau_khi_va
+@@ -8,12 +8,21 @@
+     Returns:
+         Image data as bytes if successful, None otherwise
++
++    Raises:
++        BlockedURLError: if `url` targets a non-public address (SSRF guard),
++            raised up-front so callers can surface a clear rejection message.
+     """"""
++    # SSRF guard: validate once up-front and propagate a clear error. Each
++    # client below also re-validates every request (including redirect hops)
++    # via _ssrf_guard_request_hook, so a public URL cannot redirect inward.
++    validate_public_url(url)
++
+     # Method 1: Direct download with custom headers
+     image_data = await download_image(url)
+     if image_data:
+         return image_data
+-    
++
+     print(""Direct download failed, trying alternative methods..."")
+-    
++
+     # Method 2: Try adding Facebook cookie simulation
+     try:
+@@ -23,6 +32,9 @@
+             ""Cookie"": ""presence=EDvF3EtimeF1697900316EuserFA21B00112233445566AA0EstateFDutF0CEchF_7bCC""  # Fake cookie
+         }
+-        
+-        async with httpx.AsyncClient(follow_redirects=True) as client:
++
++        async with httpx.AsyncClient(
++            follow_redirects=True,
++            event_hooks={""request"": [_ssrf_guard_request_hook]},
++        ) as client:
+             response = await client.get(url, headers=headers, timeout=30.0)
+             response.raise_for_status()
+@@ -31,8 +43,11 @@
+     except Exception as e:
+         print(f""Method 2 failed: {str(e)}"")
+-    
++
+     # Method 3: Try with session that keeps redirects and cookies
+     try:
+-        async with httpx.AsyncClient(follow_redirects=True) as client:
++        async with httpx.AsyncClient(
++            follow_redirects=True,
++            event_hooks={""request"": [_ssrf_guard_request_hook]},
++        ) as client:
+             # First visit Facebook to get cookies
+             await client.get(""https://www.facebook.com/"", timeout=30.0)
+@@ -44,4 +59,4 @@
+     except Exception as e:
+         print(f""Method 3 failed: {str(e)}"")
+-    
++
+     return None",,
+59,P007701,CVE-2026-71322,CWE-862,medium,CertificateExport.post,lemur/certificates/views.py,https://github.com/netflix/lemur/commit/5683bbea8b10cce07f9a8abf1e4a7d3b2031c585,https://osv.dev/vulnerability/CVE-2026-71322,"--- truoc_khi_va
++++ sau_khi_va
+@@ -74,4 +74,5 @@
+         plugin = data[""plugin""][""plugin_object""]
+ 
++        private_key = None
+         if plugin.requires_key:
+             if not cert.private_key:
+@@ -85,25 +86,26 @@
+                 )
+ 
+-            else:
+-                # allow creators
+-                if g.current_user != cert.user:
+-                    owner_role = role_service.get_by_name(cert.owner)
+-                    permission = CertificatePermission(
+-                        owner_role, [x.name for x in cert.roles]
++            # allow creators
++            if g.current_user != cert.user:
++                owner_role = role_service.get_by_name(cert.owner)
++                permission = CertificatePermission(
++                    owner_role, [x.name for x in cert.roles]
++                )
++
++                if not permission.can():
++                    return (
++                        dict(
++                            message=""You are not authorized to export this certificate.""
++                        ),
++                        403,
+                     )
+ 
+-                    if not permission.can():
+-                        return (
+-                            dict(
+-                                message=""You are not authorized to export this certificate.""
+-                            ),
+-                            403,
+-                        )
++            log_service.create(g.current_user, ""key_view"", certificate=cert)
++            private_key = cert.private_key
+ 
+         options = data[""plugin""][""plugin_options""]
+ 
+-        log_service.create(g.current_user, ""key_view"", certificate=cert)
+         extension, passphrase, data = plugin.export(
+-            cert.body, cert.chain, cert.private_key, options
++            cert.body, cert.chain, private_key, options
+         )
+ 
+",,
+60,P002333,CVE-2023-26043,CWE-611,medium,dataset_style_upload,geonode/geoserver/views.py,https://github.com/geonode/geonode/commit/2fdfe919f299b21f1609bf898f9dcfde58770ac0,https://osv.dev/vulnerability/CVE-2023-26043,"--- truoc_khi_va
++++ sau_khi_va
+@@ -24,5 +24,5 @@
+                     with open(sld) as sld_file:
+                         sld = sld_file.read()
+-                etree.XML(sld)
++                etree.XML(sld, parser=etree.XMLParser(resolve_entities=False))
+         except Exception:
+             logger.exception(""The uploaded SLD file is not valid XML"")
+",,
+61,P007898,CVE-2026-77316,CWE-918,high,_call_openai_aiohttp,src/core/modules/atomic/llm/chat.py,https://github.com/flytohub/flyto-core/commit/bf748df864d348004cf45d830bc59f62c5c4a58a,https://osv.dev/vulnerability/CVE-2026-77316,"--- truoc_khi_va
++++ sau_khi_va
+@@ -31,5 +31,5 @@
+     # SECURITY: Set timeout to prevent hanging API calls
+     timeout = aiohttp.ClientTimeout(total=120, connect=30)
+-    async with aiohttp.ClientSession(timeout=timeout) as session:
++    async with guarded_client_session(timeout=timeout) as session:
+         async with session.post(url, headers=headers, json=payload) as response:
+             result = await response.json()
+",,
+62,P003750,CVE-2025-13030,CWE-306,high,UploadView.post,mdeditor/views.py,https://github.com/pylixm/django-mdeditor/commit/3e80f9edcabc5d2fc136b05a501964b8a5e97cfe,https://osv.dev/vulnerability/CVE-2025-13030,"--- truoc_khi_va
++++ sau_khi_va
+@@ -2,4 +2,13 @@
+         upload_image = request.FILES.get(""editormd-image-file"", None)
+         media_root = settings.MEDIA_ROOT
++        upload_require_auth = MDEDITOR_CONFIGS.get('upload_require_auth', False)
++
++        # Check if user is authenticated if it is required
++        if upload_require_auth and not request.user.is_authenticated :
++            return JsonResponse({
++                'success' : 0,
++                'message': ""Authentication required."",
++                'url': """"
++            })
+ 
+         # image none check
+@@ -20,4 +29,13 @@
+                 'message': ""上传图片格式错误，允许上传图片格式为：%s"" % ','.join(
+                     MDEDITOR_CONFIGS['upload_image_formats']),
++                'url': """"
++            })
++
++        try :
++            Image.open(upload_image)
++        except :
++            return JsonResponse({
++                'success': 0,
++                'message': ""File format not recognized."",
+                 'url': """"
+             })
+",,
+63,P001999,CVE-2022-31027,CWE-639,medium,CILogonLoginHandler.authorize_redirect,oauthenticator/cilogon.py,https://github.com/jupyterhub/oauthenticator/commit/5cd2d1816f90dc5c946e6e38fd2d0ba535624c5c,https://osv.dev/vulnerability/CVE-2022-31027,"--- truoc_khi_va
++++ sau_khi_va
+@@ -2,6 +2,9 @@
+         """"""Add idp, skin to redirect params""""""
+         extra_params = kwargs.setdefault('extra_params', {})
+-        if self.authenticator.idp:
+-            extra_params[""selected_idp""] = self.authenticator.idp
++        if self.authenticator.shown_idps:
++            # selected_idp must be a string where idps are separated by commas, with no space between, otherwise it will get escaped
++            # example: https://accounts.google.com/o/oauth2/auth,https://github.com/login/oauth/authorize
++            idps = "","".join(self.authenticator.shown_idps)
++            extra_params[""selected_idp""] = idps
+         if self.authenticator.skin:
+             extra_params[""skin""] = self.authenticator.skin
+",,
+64,P007484,CVE-2026-61667,CWE-89 | CWE-95,critical,DatasetManager.__findFullPathDatasets,src/DIRAC/DataManagementSystem/DB/FileCatalogComponents/DatasetManager/DatasetManager.py,https://github.com/diracgrid/dirac/commit/55ecbd729242ddbe06251b57895873cc468f5a1a,https://osv.dev/vulnerability/CVE-2026-61667,"--- truoc_khi_va
++++ sau_khi_va
+@@ -19,11 +19,15 @@
+ 
+         wheres = []
++        args = []
+         for dirPath in directoryIDs:
+             dsNames = dirDict[dirPath]
+             dirID = directoryIDs[dirPath]
+-            wheres.append(""( DirID=%d AND DatasetName IN (%s) )"" % (dirID, stringListToString(dsNames)))
++            placeholders = "", "".join([""%s""] * len(dsNames))
++            wheres.append(f"" DirID=%s AND DatasetName IN ({placeholders})"")
++            args.append(dirID)
++            args.extend(dsNames)
+ 
+         req = f""SELECT DatasetName,DirID,DatasetID FROM FC_MetaDatasets WHERE {' OR '.join(wheres)}""
+-        result = self.db._query(req, conn=connection)
++        result = self.db._query(req, args=args, conn=connection)
+         if not result[""OK""]:
+             return result
+",,
+65,P007690,CVE-2026-71211,CWE-918,high,_client_provides_auth,mlflow/gateway/providers/base.py,https://github.com/mlflow/mlflow/commit/96b7d900e14227e0821981409d86f5fb6c59b386,https://osv.dev/vulnerability/CVE-2026-71211,"--- truoc_khi_va
++++ sau_khi_va
+@@ -5,5 +5,5 @@
+     lower_headers = {k.lower(): v for k, v in headers.items()}
+     user_agent = lower_headers.get(""user-agent"", """").lower()
+-    is_credential_agent = any(user_agent.startswith(agent) for agent in _USER_CREDENTIAL_AGENTS)
++    is_credential_agent = any(agent in user_agent for agent in _USER_CREDENTIAL_AGENTS)
+     has_auth = any(key in lower_headers for key in _CLIENT_AUTH_HEADERS)
+     return is_credential_agent and has_auth",,
+66,P004112,CVE-2025-54886,CWE-502,high,Card._model,skops/card/_model_card.py,https://github.com/skops-dev/skops/commit/29d61ea8a92f2bde6830e8f32cc72a1a87211cda,https://osv.dev/vulnerability/CVE-2025-54886,"--- truoc_khi_va
++++ sau_khi_va
+@@ -1,4 +1,4 @@
+     @cached_property
+     def _model(self):
+-        model = _load_model(self.model, self.trusted)
++        model = _load_model(self.model, self.trusted, self.allow_pickle)
+         return model",,
+67,P006587,CVE-2026-40192,CWE-400 | CWE-770,high,FitsGzipDecoder.decode,src/PIL/FitsImagePlugin.py,https://github.com/python-pillow/pillow/commit/3cb854e8b2bab43f40e342e665f9340d861aa628,https://osv.dev/vulnerability/CVE-2026-40192,"--- truoc_khi_va
++++ sau_khi_va
+@@ -1,15 +1,16 @@
+     def decode(self, buffer: bytes | Image.SupportsArrayInterface) -> tuple[int, int]:
+         assert self.fd is not None
+-        value = gzip.decompress(self.fd.read())
++        with gzip.open(self.fd) as fp:
++            value = fp.read(self.state.xsize * self.state.ysize * 4)
+ 
+-        rows = []
+-        offset = 0
+-        number_of_bits = min(self.args[0] // 8, 4)
+-        for y in range(self.state.ysize):
+-            row = bytearray()
+-            for x in range(self.state.xsize):
+-                row += value[offset + (4 - number_of_bits) : offset + 4]
+-                offset += 4
+-            rows.append(row)
++            rows = []
++            offset = 0
++            number_of_bits = min(self.args[0] // 8, 4)
++            for y in range(self.state.ysize):
++                row = bytearray()
++                for x in range(self.state.xsize):
++                    row += value[offset + (4 - number_of_bits) : offset + 4]
++                    offset += 4
++                rows.append(row)
+         self.set_as_raw(bytes([pixel for row in rows[::-1] for pixel in row]))
+         return -1, 0",,
+68,P005040,CVE-2026-113713,CWE-377,medium,FromAppData.__init__,src/virtualenv/seed/embed/via_app_data/via_app_data.py,https://github.com/pypa/virtualenv/commit/b81995c3feab9e1edb453c75ffc6616e1a77335e,https://osv.dev/vulnerability/CVE-2026-113713,"--- truoc_khi_va
++++ sau_khi_va
+@@ -1,3 +1,5 @@
+     def __init__(self, options: VirtualEnvOptions) -> None:
+         super().__init__(options)
+-        self.symlinks = options.symlink_app_data+        self.symlinks = options.symlink_app_data and not self.app_data.transient
++        if options.symlink_app_data and self.app_data.transient:
++            LOGGER.debug(""copy seed packages because temporary app-data is removed after creation"")",,
+69,P008223,GHSA-2xwp-m7mq-7q3r,CWE-326,low,aws_kms_master_key_provider,src/aws_encryption_sdk_cli/key_providers.py,https://github.com/aws/aws-encryption-sdk-cli/commit/7d21b8051cab9e52e056fe427d2bff19cf146460,https://osv.dev/vulnerability/GHSA-2xwp-m7mq-7q3r,"--- truoc_khi_va
++++ sau_khi_va
+@@ -39,4 +39,10 @@
+         pass
+     if discovery:
++        accounts = kwargs.pop(""discovery-account"", None)
++        partition = kwargs.pop(""discovery-partition"", None)
++        if accounts and partition:
++            discovery_filter = DiscoveryFilter(account_ids=accounts, partition=partition)
++            kwargs[""discovery_filter""] = discovery_filter  # type: ignore
++
+         return DiscoveryAwsKmsMasterKeyProvider(**kwargs)
+     return StrictAwsKmsMasterKeyProvider(**kwargs)",,
+70,P007846,CVE-2026-76818,CWE-494,high,bootstrap_rtkx,src/axon/context/rtk_bootstrap.py,https://github.com/sammyjdev/axon/commit/398e47d5d2b1e1ba88c8d2bac90ac30811a9152b,https://osv.dev/vulnerability/CVE-2026-76818,"--- truoc_khi_va
++++ sau_khi_va
+@@ -7,14 +7,23 @@
+     download: Callable[[str, Path], None] = _http_download,
+ ) -> Path:
+-    """"""Download and install the rtkx binary, returning its path.""""""
++    """"""Download and install the rtkx binary, returning its path.
++
++    The archive's SHA-256 is verified against the release's `checksums.txt`
++    before extraction (GHSA-r7wg-f7r2-8wf7); a mismatch raises BootstrapError
++    without extracting or chmod'ing anything.
++    """"""
+     target = target or detect_target()
+     dest_dir = dest_dir or _bin_dir()
++    artifact = artifact_name(target)
+     url = download_url(tag, target, repo=repo)
+ 
+     with tempfile.TemporaryDirectory() as tmp:
+-        archive = Path(tmp) / artifact_name(target)
++        archive = Path(tmp) / artifact
++        checksums_path = Path(tmp) / ""checksums.txt""
+         try:
+             download(url, archive)
++            download(checksums_url(tag, repo=repo), checksums_path)
+         except OSError as exc:
+-            raise BootstrapError(f""Failed to download {url}: {exc}"") from exc
++            raise BootstrapError(f""Failed to download release assets for {tag}: {exc}"") from exc
++        _verify_checksum(archive, checksums_path, artifact)
+         return _extract_binary(archive, target, dest_dir)",,
+71,P006585,CVE-2026-40110,CWE-625 | CWE-777,high,WebSocketMixin.check_origin,jupyter_server/base/websocket.py,https://github.com/jupyter-server/jupyter_server/commit/057869a327c46730afede3eab0ca2d2e3e74acea,https://osv.dev/vulnerability/CVE-2026-40110,"--- truoc_khi_va
++++ sau_khi_va
+@@ -30,5 +30,5 @@
+             allow = self.allow_origin == origin
+         elif self.allow_origin_pat:
+-            allow = bool(re.match(self.allow_origin_pat, origin))
++            allow = self._origin_matches_pat(origin)
+         else:
+             # No CORS headers deny the request
+",,
+72,P007095,CVE-2026-54707,CWE-863,medium,ReceiveModeWeb.define_routes,cli/onionshare_cli/web/receive_mode.py,https://github.com/onionshare/onionshare/commit/a090e97193efc91fbeac9dace7793ea568b83cf5,https://osv.dev/vulnerability/CVE-2026-54707,"--- truoc_khi_va
++++ sau_khi_va
+@@ -20,8 +20,10 @@
+                 disable_text=self.web.settings.get(""receive"", ""disable_text""),
+                 disable_files=self.web.settings.get(""receive"", ""disable_files""),
+-                title=self.web.settings.get(""general"", ""title"")
++                title=self.web.settings.get(""general"", ""title""),
+             )
+ 
+-        @self.web.app.route(""/upload"", methods=[""POST""], provide_automatic_options=False)
++        @self.web.app.route(
++            ""/upload"", methods=[""POST""], provide_automatic_options=False
++        )
+         def upload(ajax=False):
+             """"""
+@@ -62,4 +64,16 @@
+ 
+                 files_received = len(filenames)
++            else:
++                # Check if files were submitted when disabled
++                files = request.files.getlist(""file[]"")
++                if files and any(f.filename != """" for f in files):
++                    request.upload_error = True
++                    if ajax:
++                        return json.dumps(
++                            {""error_flashes"": [""File uploads are not allowed""]}
++                        )
++                    else:
++                        flash(""File uploads are not allowed"", ""error"")
++                        return redirect(""/"")
+ 
+             # Send webhook if configured
+@@ -123,8 +137,8 @@
+                     msg = f""Uploaded {files_msg}""
+                 else:
+-                   if not self.web.settings.get(""receive"", ""disable_text""):
+-                       msg = ""Nothing submitted or message was too long (> 524288 characters)""
+-                   else:
+-                       msg = ""Nothing submitted""
++                    if not self.web.settings.get(""receive"", ""disable_text""):
++                        msg = ""Nothing submitted or message was too long (> 524288 characters)""
++                    else:
++                        msg = ""Nothing submitted""
+ 
+             if ajax:
+@@ -157,5 +171,7 @@
+                     )
+ 
+-        @self.web.app.route(""/upload-ajax"", methods=[""POST""], provide_automatic_options=False)
++        @self.web.app.route(
++            ""/upload-ajax"", methods=[""POST""], provide_automatic_options=False
++        )
+         def upload_ajax_public():
+             if not self.can_upload:
+",,
+73,P003318,CVE-2024-37300,CWE-863,high,GlobusOAuthenticator.check_allowed,oauthenticator/globus.py,https://github.com/jupyterhub/oauthenticator/commit/d1aea05fa89f2beae15ab0fa0b0d071030f79654,https://osv.dev/vulnerability/CVE-2024-37300,"--- truoc_khi_va
++++ sau_khi_va
+@@ -8,17 +8,4 @@
+         if auth_model is None:
+             return True
+-
+-        # before considering allowing a username by being recognized in a list
+-        # of usernames or similar, we must ensure that the authenticated user is
+-        # from an allowed identity provider domain.
+-        if self.identity_provider:
+-            # It's possible for identity provider domains to be namespaced
+-            # https://docs.globus.org/api/auth/specification/#identity_provider_namespaces
+-            user_info = auth_model[""auth_state""][self.user_auth_state_key]
+-            user_domain = user_info.get(self.username_claim).split('@', 1)[-1]
+-            if user_domain != self.identity_provider:
+-                message = f""This site is restricted to {self.identity_provider} accounts. Link your account at app.globus.org/account.""
+-                self.log.warning(message)
+-                raise web.HTTPError(403, message)
+ 
+         if await super().check_allowed(username, auth_model):
+",,
+74,P004823,CVE-2026-107286,CWE-772,high,ConcurrencyLimiter.acquire,pydantic_ai_slim/pydantic_ai/concurrency.py,https://github.com/pydantic/pydantic-ai/commit/453f19feeb7ab1d789f9393b1723c6a73b3d77b2,https://osv.dev/vulnerability/CVE-2026-107286,"--- truoc_khi_va
++++ sau_khi_va
+@@ -37,5 +37,5 @@
+                 'source': source,
+                 'waiting_count': self._waiting_count,
+-                'max_running': int(self._limiter.total_tokens),
++                'max_running': self._max_running,
+             }
+             if self._name is not None:
+",,
+75,P004407,CVE-2025-67502,CWE-601,medium,TestMultiuser.test_login,tests.py,https://github.com/remram44/taguette/commit/67de2d2612e7e2572c61cd9627f89c2bfd0f2a36,https://osv.dev/vulnerability/CVE-2025-67502,"--- truoc_khi_va
++++ sau_khi_va
+@@ -89,4 +89,24 @@
+             self.assertEqual(response.headers['Location'], '/project/1')
+ 
++        # Login page now instantly redirects
++        async with self.aget(
++            '/login?' + urlencode(dict(next='/project/1')),
++        ) as response:
++            self.assertEqual(response.status, 302)
++            self.assertEqual(response.headers['Location'], '/project/1')
++
++        # Watch out for CVE-2025-67502
++        async def test_redirects_to_index(url):
++            async with self.aget(
++                '/login?' + urlencode(dict(next=url)),
++            ) as response:
++                self.assertEqual(response.status, 302)
++                self.assertEqual(response.headers['Location'], '/')
++
++        await test_redirects_to_index('https://google.com/')
++        await test_redirects_to_index('//google.com/')
++        await test_redirects_to_index('../something')
++        await test_redirects_to_index('/')
++
+         # Check redirect to account
+         async with self.aget('/.well-known/change-password') as response:
+",,
+76,P000151,CVE-2012-4571,CWE-326,high,CryptedFileKeyring.encrypt,keyring/backend.py,https://github.com/jaraco/keyring/commit/162f2ed0e39e16d561732b9fad8af6cd2341d7bd,https://osv.dev/vulnerability/CVE-2012-4571,"--- truoc_khi_va
++++ sau_khi_va
+@@ -1,5 +1,2 @@
+     def encrypt(self, password):
+-        """"""Encrypt the given password using the pycryto.
+-        """"""
+-        crypter = self._init_crypter()
+-        return crypter.encrypt(password)+        raise NotImplementedError()",,
+77,P000542,CVE-2015-5159,CWE-20,high,Application.__call__,kdcproxy/__init__.py,https://github.com/latchset/kdcproxy/commit/f274aa6787cb8b3ec1cc12c440a56665b7231882,https://osv.dev/vulnerability/CVE-2015-5159,"--- truoc_khi_va
++++ sau_khi_va
+@@ -10,5 +10,9 @@
+                 length = int(env[""CONTENT_LENGTH""])
+             except AttributeError:
+-                length = -1
++                raise HTTPException(411, ""Length required."")
++            if length < 0:
++                raise HTTPException(411, ""Length required."")
++            if length > self.MAX_LENGTH:
++                raise HTTPException(413, ""Request entity too large."")
+             try:
+                 pr = codec.decode(env[""wsgi.input""].read(length))
+",,
+78,P002455,CVE-2023-35934,CWE-200 | CWE-601,medium,AxelFD._make_cmd,yt_dlp/downloader/external.py,https://github.com/yt-dlp/yt-dlp/commit/1ceb657bdd254ad961489e5060f2ccc7d556b729,https://osv.dev/vulnerability/CVE-2023-35934,"--- truoc_khi_va
++++ sau_khi_va
+@@ -4,4 +4,7 @@
+             for key, val in info_dict['http_headers'].items():
+                 cmd += ['-H', f'{key}: {val}']
++        cookie_header = self.ydl.cookiejar.get_cookie_header(info_dict['url'])
++        if cookie_header:
++            cmd += [f'Cookie: {cookie_header}', '--max-redirect=0']
+         cmd += self._configuration_args()
+         cmd += ['--', info_dict['url']]
+",,
+79,P007507,CVE-2026-62240,CWE-918,high,WebPageLoader.load,lib/crewai-tools/src/crewai_tools/rag/loaders/webpage_loader.py,https://github.com/crewaiinc/crewai/commit/5d4851eac797cafc45b726f65747fe2c9520fc42,https://osv.dev/vulnerability/CVE-2026-62240,"--- truoc_khi_va
++++ sau_khi_va
+@@ -11,5 +11,5 @@
+ 
+         try:
+-            response = requests.get(url, timeout=15, headers=headers)
++            response = safe_get(url, timeout=15, headers=headers)
+             response.encoding = response.apparent_encoding
+ 
+",,
+80,P008020,CVE-2026-83801,CWE-79,medium,ModuleForm.__init__,nautobot/dcim/forms.py,https://github.com/nautobot/nautobot/commit/e6ff20d50e0759135c6d278e7b2ceec56ed9b3c8,https://osv.dev/vulnerability/CVE-2026-83801,"--- truoc_khi_va
++++ sau_khi_va
+@@ -9,7 +9,8 @@
+                     self.fields[""module_family""].initial = parent_bay.module_family.id
+                     self.fields[""module_family""].disabled = True
+-                    self.fields[
+-                        ""module_family""
+-                    ].help_text = f""The selected parent module bay requires a module in the {parent_bay.module_family.name} family""
++                    self.fields[""module_family""].help_text = format_html(
++                        ""The selected parent module bay requires a module in the {} family"",
++                        parent_bay.module_family.name,
++                    )
+ 
+                 if parent_bay.requires_first_party_modules:
+",,
+81,P005897,CVE-2026-22680,CWE-862,medium,get_task,openviking/server/routers/tasks.py,https://github.com/volcengine/openviking/commit/8c1c3f3608364ee0bb0e45f73478771a68aebdf5,https://osv.dev/vulnerability/CVE-2026-22680,"--- truoc_khi_va
++++ sau_khi_va
+@@ -1,7 +1,14 @@
+ @router.get(""/tasks/{task_id}"")
+-async def get_task(task_id: str):
++async def get_task(
++    task_id: str,
++    _ctx: RequestContext = Depends(get_request_context),
++):
+     """"""Get the status of a single background task.""""""
+     tracker = get_task_tracker()
+-    task = tracker.get(task_id)
++    task = tracker.get(
++        task_id,
++        owner_account_id=_ctx.account_id,
++        owner_user_id=_ctx.user.user_id,
++    )
+     if not task:
+         raise HTTPException(status_code=404, detail=""Task not found or expired"")
+",,
+82,P003274,CVE-2024-34062,CWE-74,low,cast,tqdm/cli.py,https://github.com/tqdm/tqdm/commit/4e613f84ed2ae029559f539464df83fa91feb316,https://osv.dev/vulnerability/CVE-2024-34062,"--- truoc_khi_va
++++ sau_khi_va
+@@ -7,5 +7,5 @@
+             except TqdmTypeError:
+                 pass
+-        raise TqdmTypeError(val + ' : ' + typ)
++        raise TqdmTypeError(f""{val} : {typ}"")
+ 
+     # sys.stderr.write('\ndebug | `val:type`: `' + val + ':' + typ + '`.\n')
+@@ -13,13 +13,24 @@
+         if (val == 'True') or (val == ''):
+             return True
+-        elif val == 'False':
++        if val == 'False':
+             return False
+-        else:
+-            raise TqdmTypeError(val + ' : ' + typ)
+-    try:
+-        return eval(typ + '(""' + val + '"")')
+-    except Exception:
+-        if typ == 'chr':
+-            return chr(ord(eval('""' + val + '""'))).encode()
+-        else:
+-            raise TqdmTypeError(val + ' : ' + typ)+        raise TqdmTypeError(val + ' : ' + typ)
++    if typ == 'chr':
++        if len(val) == 1:
++            return val.encode()
++        if re.match(r""^\\\w+$"", val):
++            return eval(f'""{val}""').encode()
++        raise TqdmTypeError(f""{val} : {typ}"")
++    if typ == 'str':
++        return val
++    if typ == 'int':
++        try:
++            return int(val)
++        except ValueError as exc:
++            raise TqdmTypeError(f""{val} : {typ}"") from exc
++    if typ == 'float':
++        try:
++            return float(val)
++        except ValueError as exc:
++            raise TqdmTypeError(f""{val} : {typ}"") from exc
++    raise TqdmTypeError(f""{val} : {typ}"")",,
+83,P004261,CVE-2025-61920,CWE-20 | CWE-400 | CWE-770,high,extract_segment,authlib/jose/util.py,https://github.com/authlib/authlib/commit/867e3f87b072347a1ae9cf6983cc8bbf88447e5e,https://osv.dev/vulnerability/CVE-2025-61920,"--- truoc_khi_va
++++ sau_khi_va
+@@ -1,3 +1,6 @@
+ def extract_segment(segment, error_cls, name=""payload""):
++    if len(segment) > 256000:
++        raise ValueError(f""Value of {name} is too long"")
++
+     try:
+         return urlsafe_b64decode(segment)
+",,
+84,P007955,CVE-2026-78679,CWE-200 | CWE-88,medium,Diffable.diff,git/diff.py,https://github.com/gitpython-developers/gitpython/commit/1b0d2d9b91575f7db44ef4ff58ac37fc9335e5f6,https://osv.dev/vulnerability/CVE-2026-78679,"--- truoc_khi_va
++++ sau_khi_va
+@@ -35,6 +35,6 @@
+ 
+         :param allow_unsafe_options:
+-            If ``True``, allow options such as ``--output`` that can write to arbitrary
+-            filesystem paths.
++            If ``True``, allow options such as ``--output`` and ``-O`` that can write to
++            or read from arbitrary filesystem paths.
+ 
+         :param kwargs:
+@@ -53,5 +53,6 @@
+             Git.check_unsafe_options(
+                 options=Git._option_candidates([other], kwargs),
+-                unsafe_options=self.repo.unsafe_git_revision_options,
++                unsafe_options=self.repo.unsafe_git_diff_options,
++                clusterable_short_options=""46abceflmnpqrstuvwzBCDMNRW"",
+             )
+ 
+",,
+85,P007645,CVE-2026-69147,CWE-400 | CWE-770,medium,Worker._reserve_mm_ipc_gpu_memory,vllm/v1/worker/gpu_worker.py,https://github.com/vllm-project/vllm/commit/ba22152096b2484faa3579624a253d54804d876d,https://osv.dev/vulnerability/CVE-2026-69147,"--- truoc_khi_va
++++ sau_khi_va
+@@ -27,5 +27,5 @@
+         decoder_reserved_bytes = (
+             num_api_servers * per_server_decoder_bytes
+-            if self._uses_pynvvideocodec_video_backend(mm_config)
++            if self._uses_gpu_video_backend(mm_config)
+             else 0
+         )
+",,
+86,P008376,GHSA-fj52-5g4h-gmq8,CWE-613,low,update_users,src/pyload/webui/app/blueprints/json_blueprint.py,https://github.com/pyload/pyload/commit/e95804fb0d06cbb07d2ba380fc494d9ff89b68c1,https://osv.dev/vulnerability/GHSA-fj52-5g4h-gmq8,"--- truoc_khi_va
++++ sau_khi_va
+@@ -14,5 +14,8 @@
+     for userdata in all_users.values():
+         name = userdata.name
+-        users[name] = {""perms"": get_permission(userdata.permission)}
++        users[name] = {
++            ""permission"": userdata.permission,
++            ""perms"": get_permission(userdata.permission)
++        }
+         users[name][""perms""][""admin""] = userdata.role == 0
+         users[name][""role""] = userdata.role
+@@ -20,4 +23,5 @@
+     s = flask.session
+     for name in list(users):
++        was_changed = False
+         data = users[name]
+         if update_data.get(f""{name}|delete""):
+@@ -25,9 +29,12 @@
+                 api.remove_user(name)
+                 del users[name]
++                clear_all_user_sessions(name)
+             continue
+         if update_data.get(f""{name}|admin""):
++            was_changed = data[""role""] != 0
+             data[""role""] = 0
+             data[""perms""][""admin""] = True
+-        elif name != s[""name""]:
++        elif name != s[""name""]:  #: deny removing 'self' admin role
++            was_changed = data[""role""] != 1
+             data[""role""] = 1
+             data[""perms""][""admin""] = False
+@@ -40,7 +47,11 @@
+             data[""perms""][perm] = True
+ 
+-        data[""permission""] = set_permission(data[""perms""])
++        new_permission = set_permission(data[""perms""])
++        was_changed = was_changed or data[""permission""] != new_permission
++        data[""permission""] = new_permission
+ 
+         api.set_user_permission(name, data[""permission""], data[""role""])
++        if was_changed:
++            clear_all_user_sessions(name)
+ 
+     return jsonify(True)",,
+87,P008145,CVE-2026-88000,CWE-835,medium,ChatTable.delete_message_from_history,backend/open_webui/models/chats.py,https://github.com/open-webui/open-webui/commit/b933292d63d12be3fd1416fe55519ddc7aa336bc,https://osv.dev/vulnerability/CVE-2026-88000,"--- truoc_khi_va
++++ sau_khi_va
+@@ -33,6 +33,8 @@
+             else messages.get(current_id, {}).get('childrenIds', [])
+         )
+-        while child_ids:
++        visited_ids = set()
++        while child_ids and child_ids[-1] not in visited_ids:
+             current_id = child_ids[-1]
++            visited_ids.add(current_id)
+             child_ids = messages.get(current_id, {}).get('childrenIds', [])
+         history['currentId'] = current_id if current_id in messages else None
+",,
+88,P007114,CVE-2026-55227,CWE-203,medium,resolve_comment,weblate/trans/views/edit.py,https://github.com/weblateorg/weblate/commit/836bc082803d49d02f2831ec8339268eb66bcdae,https://osv.dev/vulnerability/CVE-2026-55227,"--- truoc_khi_va
++++ sau_khi_va
+@@ -4,5 +4,8 @@
+ def resolve_comment(request: AuthenticatedHttpRequest, pk):
+     """"""Resolve comment.""""""
+-    comment_obj = get_object_or_404(Comment, pk=pk)
++    comment_obj = get_object_or_404(
++        Comment.objects.filter(unit__in=Unit.objects.filter_access(request.user)),
++        pk=pk,
++    )
+ 
+     if not request.user.has_perm(""comment.resolve"", comment_obj):
+",,
+89,P000550,CVE-2015-5964,,high,SessionStore.flush,django/contrib/sessions/backends/cached_db.py,https://github.com/django/django/commit/2f5485346ee6f84b4e52068c04e043092daf55f7,https://osv.dev/vulnerability/CVE-2015-5964,"--- truoc_khi_va
++++ sau_khi_va
+@@ -6,3 +6,3 @@
+         self.clear()
+         self.delete(self.session_key)
+-        self.create()+        self._session_key = None",,
+90,P004752,CVE-2026-105751,CWE-22,medium,_OdfBaseBackend.__init__,docling/backend/opendocument_backend.py,https://github.com/docling-project/docling/commit/6ee9965adfc364b3696a67c825ec2f0d9cee4311,https://osv.dev/vulnerability/CVE-2026-105751,"--- truoc_khi_va
++++ sau_khi_va
+@@ -19,3 +19,7 @@
+                 f""{self.odf_obj.get_type()!r}""
+             )
+-        self.valid = True+        self.valid = True
++        self._image_loader = ImageResourceLoader(
++            enable_local_fetch=self.options.enable_local_fetch,
++            enable_remote_fetch=self.options.enable_remote_fetch,
++        )",,
+91,P005188,CVE-2026-115419,CWE-488,high,StrandsA2AExecutor._execute_streaming,strands-py/src/strands/multiagent/a2a/executor.py,https://github.com/strands-agents/harness-sdk/commit/398343faad0e485f2e441dab70355c9a52382537,https://osv.dev/vulnerability/CVE-2026-115419,"--- truoc_khi_va
++++ sau_khi_va
+@@ -32,7 +32,7 @@
+             )
+ 
+-        if self.enable_a2a_compliant_streaming:
+-            self._current_artifact_id = str(uuid.uuid4())
+-            self._is_first_chunk = True
++        # Per-invocation streaming state (None in legacy mode). Local to this request so concurrent
++        # requests in factory mode cannot corrupt each other's artifact tracking.
++        stream_state = _StreamState(artifact_id=str(uuid.uuid4())) if self.enable_a2a_compliant_streaming else None
+ 
+         # Pass the A2A RequestContext through invocation state so downstream
+@@ -40,24 +40,13 @@
+         invocation_state: dict[str, Any] = {""a2a_request_context"": context}
+ 
+-        try:
+-            result: SAAgentResult | None = None
+-            async for event in self.agent.stream_async(content_blocks, invocation_state=invocation_state):
+-                if ""result"" in event:
+-                    result = event[""result""]
+-                else:
+-                    await self._handle_streaming_event(event, updater)
++        # The A2A framework populates context_id for every request before execute() runs
++        # (client-supplied, generated when absent, or inferred from the referenced task) and
++        # surfaces a generated id in the response. We rely on that and key isolation on it.
++        context_id = context.context_id
++        if not context_id:
++            raise ServerError(error=InternalError(message=""Request is missing a context_id"")) from None
+ 
+-            # Check if agent returned with interrupts (input_required)
+-            # Note: stop_reason=""interrupt"" is the authoritative signal. Even if interrupts
+-            # list is empty (edge case), the agent still indicated it needs input.
+-            if result is not None and result.stop_reason == ""interrupt"":
+-                await self._handle_interrupt_result(result, updater)
+-            else:
+-                await self._handle_agent_result(result, updater)
+-        except Exception:
+-            logger.exception(""Error in streaming execution"")
+-            raise
+-        finally:
+-            if self.enable_a2a_compliant_streaming:
+-                self._current_artifact_id = None
+-                self._is_first_chunk = True+        if self._agent_factory is not None:
++            await self._run_with_context_agent(context_id, content_blocks, invocation_state, updater, stream_state)
++        else:
++            await self._run_with_shared_agent(context_id, content_blocks, invocation_state, updater, stream_state)",,
+92,P007498,CVE-2026-61668,CWE-295,high,pilotWrapperScript,src/DIRAC/WorkloadManagementSystem/Utilities/PilotWrapper.py,https://github.com/diracgrid/dirac/commit/68029dfb5ddd8b1e4106851f8e37370aa80ac7ae,https://osv.dev/vulnerability/CVE-2026-61668,"--- truoc_khi_va
++++ sau_khi_va
+@@ -142,5 +142,12 @@
+       if 'context' in url_library_urlopen.__code__.co_varnames:
+         import ssl
+-        context = ssl._create_unverified_context()
++        context = ssl.create_default_context()
++        check_dirs = [
++          os.environ.get('X509_CERT_DIR', '/etc/grid-security/certificates'),
++          ""/cvmfs/grid.cern.ch/etc/grid-security/certificates"",
++        ]
++        for cert_dir in check_dirs:
++            if cert_dir and os.path.isdir(cert_dir):
++                context.load_verify_locations(capath=cert_dir)
+         remoteFile = url_library_urlopen(os.path.join(loc, fileName),
+                                          timeout=10,
+",,
+93,P001611,CVE-2021-38598,CWE-863,critical,ebtables,neutron/plugins/ml2/drivers/linuxbridge/agent/arp_protect.py,https://github.com/openstack/neutron/commit/0a931391d8990f3e654b4bfda24ae4119c609bbf,https://osv.dev/vulnerability/CVE-2021-38598,"--- truoc_khi_va
++++ sau_khi_va
+@@ -1,5 +1,5 @@
+ @tenacity.retry(
+     wait=tenacity.wait_exponential(multiplier=0.02),
+-    retry=tenacity.retry_if_exception(lambda e: e.returncode == 255),
++    retry=tenacity.retry_if_exception(lambda e: e.returncode in [255, 4]),
+     reraise=True
+ )
+",,
+94,P007183,CVE-2026-55485,CWE-200 | CWE-269 | CWE-863,high,PiccoloCRUD.pydantic_model_filters,piccolo_api/crud/endpoints.py,https://github.com/piccolo-orm/piccolo_api/commit/520ec2567ae1d2cc417c8c0d1ad0ddc05549a8a4,https://osv.dev/vulnerability/CVE-2026-55485,"--- truoc_khi_va
++++ sau_khi_va
+@@ -25,9 +25,14 @@
+ 
+         email_columns = self.table._meta.email_columns
++        secret_columns = self.table._meta.secret_columns
+ 
+         base_model = create_pydantic_model(
+             self.table,
+             include_default_columns=True,
+-            exclude_columns=(*multidimensional_array_columns, *email_columns),
++            exclude_columns=(
++                *multidimensional_array_columns,
++                *email_columns,
++                *secret_columns,
++            ),
+             all_optional=True,
+             model_name=model_name,
+",,
+95,P008440,GHSA-vhmj-5q9r-mm9g,CWE-924,medium,RADIUSServer.request,edumfa/lib/radiusserver.py,https://github.com/edumfa/edumfa/commit/ad9d18be31e8a6f536c646dc037d945de33fac60,https://osv.dev/vulnerability/GHSA-vhmj-5q9r-mm9g,"--- truoc_khi_va
++++ sau_khi_va
+@@ -11,4 +11,5 @@
+         * config.retries
+         * config.timeout
++        * config.enforce_ma
+ 
+         :param config: The RADIUS configuration
+@@ -44,7 +45,10 @@
+             srv.retries = config.retries
+ 
++        
+         req = srv.CreateAuthPacket(code=pyrad.packet.AccessRequest,
+-                                   User_Name=user.encode('utf-8'),
+-                                   NAS_Identifier=nas_identifier.encode('ascii'))
++                                    User_Name=user.encode('utf-8'),
++                                    NAS_Identifier=nas_identifier.encode('ascii'))
++        if config.enforce_ma:
++            req.add_message_authenticator()
+ 
+         # PwCrypt encodes unicode strings to UTF-8
+@@ -52,4 +56,17 @@
+         try:
+             response = srv.SendPacket(req)
++            if config.enforce_ma:
++                # verify_message_authenticator() raised a generic exception
++                # if M-A attribute is missing .. check for it before!
++                if ""Message-Authenticator"" in response:
++                    success = response.verify_message_authenticator()
++                    if not success:
++                        log.info(""Radiusserver %s sent broken""
++                                 ""Message-Authenticator"" % (config.server))
++                        return False
++                else:
++                    log.info(""Radiusserver %s sent no ""
++                             ""Message-Authenticator"" % (config.server))
++                    return False
+ 
+             if response.code == pyrad.packet.AccessAccept:
+",,
+96,P004240,CVE-2025-6176,CWE-400,high,HttpCompressionMiddleware._warn_unknown_encoding,scrapy/downloadermiddlewares/httpcompression.py,https://github.com/scrapy/scrapy/commit/14737e91edc513967f516fc839cc9c8a4f8d91da,https://osv.dev/vulnerability/CVE-2025-6176,"--- truoc_khi_va
++++ sau_khi_va
+@@ -8,5 +8,5 @@
+         )
+         if b""br"" in encodings:
+-            msg += "" You need to install brotli or brotlicffi to decode 'br'.""
++            msg += "" You need to install brotli >= 1.2.0 to decode 'br'.""
+         if b""zstd"" in encodings:
+             msg += "" You need to install zstandard to decode 'zstd'.""
+",,
+97,P007420,CVE-2026-59951,CWE-400 | CWE-770 | CWE-772,high,Server.streamable_http_app,src/mcp/server/lowlevel/server.py,https://github.com/modelcontextprotocol/python-sdk/commit/d2290ca3434731b68ea3e2270bc06a6e6575931b,https://osv.dev/vulnerability/CVE-2026-59951,"--- truoc_khi_va
++++ sau_khi_va
+@@ -8,4 +8,6 @@
+         retry_interval: int | None = None,
+         max_request_body_size: int = DEFAULT_MAX_REQUEST_BODY_SIZE,
++        session_idle_timeout: float | None = DEFAULT_SESSION_IDLE_TIMEOUT,
++        max_sessions: int | None = DEFAULT_MAX_SESSIONS,
+         transport_security: TransportSecuritySettings | None = None,
+         host: str = ""127.0.0.1"",
+@@ -33,4 +35,6 @@
+             security_settings=transport_security,
+             max_request_body_size=max_request_body_size,
++            session_idle_timeout=session_idle_timeout,
++            max_sessions=max_sessions,
+         )
+         self._session_manager = session_manager
+",,
+98,P002999,CVE-2024-21671,CWE-208,low,user_login,vantage6-server/vantage6/server/resource/common/auth_helper.py,https://github.com/vantage6/vantage6/commit/389f416c445da4f2438c72f34c3b1084485c4e30,https://osv.dev/vulnerability/CVE-2024-21671,"--- truoc_khi_va
++++ sau_khi_va
+@@ -23,31 +23,44 @@
+         Status code that the current request should return
+     """"""
+-    log.info(f""Trying to login '{username}'"")
++    log.info(""Trying to login '%s'"", username)
+     failed_login_msg = ""Failed to login""
+-    if User.username_exists(username):
+-        user = User.get_by_username(username)
+-        password_policy = config.get(""password_policy"", {})
+-        max_failed_attempts = password_policy.get('max_failed_attempts', 5)
+-        inactivation_time = password_policy.get('inactivation_minutes', 15)
+ 
+-        is_blocked, min_rem = user.is_blocked(max_failed_attempts,
+-                                              inactivation_time)
+-        if is_blocked:
+-            notify_user_blocked(user, max_failed_attempts, min_rem, mail,
+-                                config)
+-            return {""msg"": failed_login_msg}, HTTPStatus.UNAUTHORIZED
+-        elif user.check_password(password):
+-            user.failed_login_attempts = 0
+-            user.save()
+-            return user, HTTPStatus.OK
+-        else:
+-            # update the number of failed login attempts
+-            user.failed_login_attempts = 1 \
+-                if (
+-                    not user.failed_login_attempts or
+-                    user.failed_login_attempts >= max_failed_attempts
+-                ) else user.failed_login_attempts + 1
+-            user.last_login_attempt = dt.datetime.now()
+-            user.save()
++    # check if username exists. If it does not, we continue anyway, to prevent
++    # that an attacker can find out which usernames exist via a timing attack.
++    # In that case, we fetch the first user as random user.
++    username_exists = User.username_exists(username)
++    random_username = User.get_first_user().username
++    user = User.get_by_username(username) if username_exists \
++        else User.get_by_username(random_username)
++
++    password_policy = config.get(""password_policy"", {})
++    max_failed_attempts = password_policy.get(
++        'max_failed_attempts', DEFAULT_MAX_FAILED_ATTEMPTS
++    )
++    inactivation_time = password_policy.get(
++        'inactivation_minutes', DEFAULT_INACTIVATION_MINUTES
++    )
++
++    is_blocked, min_rem = user.is_blocked(max_failed_attempts,
++                                          inactivation_time)
++
++    if user.check_password(password) and not is_blocked and username_exists:
++        # Note: above the username_exists is checked to prevent that an
++        # attacker happens to get the correct password for the random user
++        # that is returned when the username does not exist. Note also that
++        # the password is checked first to keep the timing equal for both.
++        user.failed_login_attempts = 0
++        user.save()
++        return user, HTTPStatus.OK
++
++    # Handle database updates required upon failed login in a separate thread
++    # to ensure similar response times
++    # pylint: disable=W0212
++    t1 = Thread(target=__handle_failed_login, args=(
++        current_app._get_current_object(), username_exists, username,
++        password_policy, is_blocked, min_rem, mail, config,
++        request.access_route[-1]
++    ))
++    t1.start()
+ 
+     return {""msg"": failed_login_msg}, HTTPStatus.UNAUTHORIZED",,
+99,P006975,CVE-2026-53878,CWE-144,medium,DomainNameValidator.__init__,django/core/validators.py,https://github.com/django/django/commit/3a720d0d8bf2529253b98968f10ca73daf6d693c,https://osv.dev/vulnerability/CVE-2026-53878,"--- truoc_khi_va
++++ sau_khi_va
+@@ -2,17 +2,17 @@
+         self.accept_idna = kwargs.pop(""accept_idna"", True)
+ 
+-        if self.accept_idna:
+-            self.regex = _lazy_re_compile(
+-                r""^"" + self.hostname_re + self.domain_re + self.tld_re + r""$"",
+-                re.IGNORECASE,
+-            )
+-        else:
+-            self.regex = _lazy_re_compile(
+-                r""^""
+-                + self.ascii_only_hostname_re
+-                + self.ascii_only_domain_re
+-                + self.ascii_only_tld_re
+-                + r""$"",
+-                re.IGNORECASE,
+-            )
++        regex_parts = [
++            ""^"",
++            *(
++                (self.hostname_re, self.domain_re, self.tld_re)
++                if self.accept_idna
++                else (
++                    self.ascii_only_hostname_re,
++                    self.ascii_only_domain_re,
++                    self.ascii_only_tld_re,
++                )
++            ),
++            r""\Z"",
++        ]
++        self.regex = _lazy_re_compile("""".join(regex_parts), re.IGNORECASE)
+         super().__init__(**kwargs)",,
+100,P007850,CVE-2026-7723,CWE-287,high,PrefectEventsClient._reconnect,src/prefect/events/clients.py,https://github.com/prefecthq/prefect/commit/0d3ab3c2d3f9f98abfafdf7b9f6d4f8ed3925e40,https://osv.dev/vulnerability/CVE-2026-7723,"--- truoc_khi_va
++++ sau_khi_va
+@@ -26,26 +26,29 @@
+             raise
+ 
+-        # Authenticate with the server
+-        logger.debug(""Authenticating..."")
+-        await self._websocket.send(
+-            orjson.dumps({""type"": ""auth"", ""token"": self._auth_token}).decode()
+-        )
++        # Authenticate with the server only when auth is configured
++        if self._auth_token:
++            logger.debug(""Authenticating..."")
++            await self._websocket.send(
++                orjson.dumps({""type"": ""auth"", ""token"": self._auth_token}).decode()
++            )
+ 
+-        try:
+-            message: Dict[str, Any] = orjson.loads(await self._websocket.recv())
+-            logger.debug(""Auth result: %s"", message)
+-            assert message[""type""] == ""auth_success"", message.get(""reason"", """")
+-        except AssertionError as e:
+-            raise Exception(
+-                ""Unable to authenticate to the event stream. Please ensure the ""
+-                ""provided auth_token you are using is valid for this environment. ""
+-                f""Reason: {e.args[0]}""
+-            )
+-        except ConnectionClosedError as e:
+-            reason = getattr(e.rcvd, ""reason"", None)
+-            msg = ""Unable to authenticate to the event stream. Please ensure the ""
+-            msg += ""provided auth_token you are using is valid for this environment. ""
+-            msg += f""Reason: {reason}"" if reason else """"
+-            raise Exception(msg) from e
++            try:
++                message: Dict[str, Any] = orjson.loads(await self._websocket.recv())
++                logger.debug(""Auth result: %s"", message)
++                assert message[""type""] == ""auth_success"", message.get(""reason"", """")
++            except AssertionError as e:
++                raise Exception(
++                    ""Unable to authenticate to the event stream. Please ensure the ""
++                    ""provided auth_token you are using is valid for this environment. ""
++                    f""Reason: {e.args[0]}""
++                )
++            except ConnectionClosedError as e:
++                reason = getattr(e.rcvd, ""reason"", None)
++                msg = ""Unable to authenticate to the event stream. Please ensure the ""
++                msg += (
++                    ""provided auth_token you are using is valid for this environment. ""
++                )
++                msg += f""Reason: {reason}"" if reason else """"
++                raise Exception(msg) from e
+ 
+         events_to_resend = self._unconfirmed_events
+",,

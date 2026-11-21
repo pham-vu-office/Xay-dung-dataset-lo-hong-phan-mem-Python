@@ -23,8 +23,16 @@ Nhóm xây dựng một bộ dữ liệu CVE của các thư viện Python, dùn
 ├── crawler/
 │   ├── collect.py              # Bước 1: thu thập lỗ hổng PyPI từ OSV.dev
 │   ├── extract_functions.py    # Bước 2: lấy code hàm trước/sau khi vá từ GitHub
+│   ├── build_dataset.py        # Bước 3: làm sạch và chia train/valid/test
+│   ├── stats.py                # Bước 4: thống kê và vẽ biểu đồ
+│   ├── sample_review.py        # Bước 5: lấy mẫu để kiểm tra thủ công
 │   └── requirements.txt
+├── docs/
+│   ├── statistics.md           # Bảng số liệu (tự sinh bởi stats.py)
+│   ├── figures/                # Biểu đồ PNG cho báo cáo/slide
+│   └── manual_review/sample.csv  # 100 cặp hàm để kiểm tra thủ công
 ├── data/
+│   ├── dataset/                # ⭐ Bộ dữ liệu cuối: train/valid/test.jsonl.gz, index.csv
 │   ├── osv_pypi.csv            # Danh sách lỗ hổng do crawler tạo (7.182 lỗ hổng)
 │   ├── osv_pypi.jsonl          # Cùng nội dung, dạng JSON Lines
 │   ├── functions.csv           # Cặp hàm trước/sau khi vá (bước 2)
@@ -142,7 +150,53 @@ Code tải về **chỉ được phân tích cú pháp, không bao giờ đượ
 >
 > Dữ liệu **chưa làm sạch**: có 4.475 cặp trùng nhau (một commit vá cho nhiều CVE) và vài commit refactor lớn sinh ra hàng nghìn hàm (vd. `GHSA-5r2p-pjr8-7fh7`: 2.331 hàm). Đây là việc của bước làm sạch.
 
-### 2.3. Bộ dữ liệu cũ
+### 2.3. Bộ dữ liệu cuối: cặp hàm đã làm sạch (`data/dataset/`)
+
+Đây là **sản phẩm chính** của đồ án: **8.518 cặp hàm** từ **3.005 lỗ hổng**, chia theo lỗ hổng thành train/valid/test (80/10/10).
+
+| File | Nội dung |
+|---|---|
+| `train.jsonl.gz` / `valid.jsonl.gz` / `test.jsonl.gz` | 6.819 / 850 / 849 cặp, mỗi dòng có `code_before`, `code_after` và thông tin lỗ hổng |
+| `index.csv` | Mọi cặp nhưng không có code, mở bằng Excel để lọc theo CWE, package, split |
+| `cleaning_report.json` | Số dòng còn lại sau từng bước làm sạch |
+
+Tạo lại (cần `data/functions.jsonl` từ bước 2):
+```bash
+python crawler/build_dataset.py                          # mặc định: bỏ commit sửa > 20 hàm, seed 42
+python crawler/build_dataset.py --max-funcs-per-commit 30
+```
+
+Các bước làm sạch, xem số liệu chi tiết trong [`docs/statistics.md`](docs/statistics.md):
+1. Chỉ giữ hàm có cả bản trước và sau khi vá (31.071 → 19.760)
+2. Bỏ commit sửa hơn 20 hàm, tức 5% commit lớn nhất, thường là refactor đi kèm bản vá (→ 12.171)
+3. Bỏ migrations, vendor, code sinh tự động (→ 12.154)
+4. Bỏ hàm ≤ 2 dòng (→ 11.944)
+5. Bỏ cặp trùng code trước khi vá, gộp ID liên quan vào `all_ids` (→ 9.050)
+6. Bỏ cặp mâu thuẫn nhãn: code "trước" của cặp này là code "sau" của cặp khác (→ **8.518**)
+
+Chia tập theo nhóm lỗ hổng (các lỗ hổng dùng chung commit vá thuộc cùng nhóm). Đã kiểm tra train và test **không trùng ID, commit hay đoạn code nào**.
+
+Đọc dữ liệu trong Python:
+```python
+import gzip, json
+train = [json.loads(l) for l in gzip.open("data/dataset/train.jsonl.gz", "rt", encoding="utf-8")]
+# Mỗi cặp cho 2 mẫu: (code_before, nhãn 1 = có lỗ hổng), (code_after, nhãn 0 = đã vá)
+samples = [(p["code_before"], 1) for p in train] + [(p["code_after"], 0) for p in train]
+```
+
+### 2.4. Thống kê, biểu đồ và kiểm tra thủ công
+
+```bash
+pip install -r crawler/requirements.txt
+python crawler/stats.py            # ghi docs/statistics.md và docs/figures/*.png
+python crawler/sample_review.py --score   # tính tỉ lệ nhãn đúng sau khi điền file mẫu
+```
+
+**Kiểm tra thủ công** ([`docs/manual_review/sample.csv`](docs/manual_review/sample.csv)): 100 cặp chọn ngẫu nhiên (seed 2026), mỗi cặp có diff, link commit và link advisory. Mở bằng Excel hoặc Google Sheets, điền cột `lien_quan` = `Co` / `Khong` / `Khong_chac`: thay đổi trong hàm này có thật sự là bản vá lỗ hổng không? Sau đó chạy `--score` để ra tỉ lệ nhãn đúng kèm khoảng tin cậy 95%, đưa con số này vào báo cáo.
+
+![CWE phổ biến](docs/figures/3_top_cwe.png)
+
+### 2.5. Bộ dữ liệu cũ
 
 File: [`data/data.csv`](data/data.csv). Mã hoá UTF-8, phân cách bằng dấu phẩy. Model hiện tại được train từ file này.
 
@@ -276,9 +330,11 @@ Lưu ý:
 | Thu thập danh sách lỗ hổng | 🟢 Xong: `crawler/collect.py`, 7.182 lỗ hổng từ OSV |
 | Lấy code trước/sau commit vá | 🟢 Xong: `crawler/extract_functions.py` |
 | Gán CWE | 🟢 Có sẵn từ GHSA cho 90% lỗ hổng |
-| Làm sạch, kiểm tra thủ công | 🔴 Chưa làm |
-| Thống kê bộ dữ liệu | 🟡 Sơ bộ |
-| Model CodeBERT + script train | 🟢 Xong (cần train lại với dữ liệu mới) |
+| Làm sạch, chia train/valid/test | 🟢 Xong: `crawler/build_dataset.py`, 8.518 cặp hàm |
+| Kiểm tra thủ công 100 mẫu | 🟡 Đã tạo file mẫu, chờ điền |
+| Thống kê bộ dữ liệu | 🟢 Xong: `crawler/stats.py`, 6 biểu đồ |
+| So sánh với Bandit/Semgrep | 🔴 Chưa làm |
+| Model CodeBERT + script train | 🟡 Cần đổi sang phân loại có lỗ hổng/đã vá và train lại trên `data/dataset/` |
 | FastAPI | 🟢 Xong |
 | Extension VS Code | 🟢 Xong |
 
