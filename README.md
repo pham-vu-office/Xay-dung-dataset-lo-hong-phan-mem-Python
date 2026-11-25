@@ -331,7 +331,7 @@ Lưu ý:
 | Lấy code trước/sau commit vá | 🟢 Xong: `crawler/extract_functions.py` |
 | Gán CWE | 🟢 Có sẵn từ GHSA cho 90% lỗ hổng |
 | Làm sạch, chia train/valid/test | 🟢 Xong: `crawler/build_dataset.py`, 8.518 cặp hàm |
-| Kiểm tra thủ công 100 mẫu | 🟡 Đã tạo file mẫu, chờ điền |
+| Rà soát nhãn 100 mẫu | 🟡 AI đã rà soát: 70 đúng, 16 sai, 14 chưa chắc; chờ người xác nhận |
 | Thống kê bộ dữ liệu | 🟢 Xong: `crawler/stats.py`, 6 biểu đồ |
 | So sánh với Bandit/Semgrep | 🔴 Chưa làm |
 | Model CodeBERT + script train | 🟡 Cần đổi sang phân loại có lỗ hổng/đã vá và train lại trên `data/dataset/` |

@@ -26,7 +26,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATASET = os.path.join(ROOT, "data", "dataset")
 OUT = os.path.join(ROOT, "docs", "manual_review", "sample.csv")
 COLUMNS = ["stt", "pair_id", "ID", "cwe", "severity", "function", "file", "commit_url",
-           "advisory_url", "diff", "lien_quan", "ghi_chu"]
+           "advisory_url", "diff", "lien_quan", "ghi_chu", "nguoi_danh_gia"]
 
 
 def make_sample(n, seed):
@@ -53,7 +53,7 @@ def make_sample(n, seed):
                 "severity": r["severity"], "function": r["function"], "file": r["file"],
                 "commit_url": f"{r['repo']}/commit/{r['commit']}", "advisory_url": adv,
                 "diff": diff[:30000],  # giới hạn ô của Excel/Sheets
-                "lien_quan": "", "ghi_chu": "",
+                "lien_quan": "", "ghi_chu": "", "nguoi_danh_gia": "",
             })
     print(f"[✓] Đã tạo {OUT} với {n} cặp (seed={seed})")
     print("    Điền cột lien_quan = Co / Khong / Khong_chac, rồi chạy lại với --score")
@@ -67,6 +67,7 @@ def score():
     labels = Counter(norm.get(r["lien_quan"].strip().lower(), "Chua_dien") for r in rows)
     done = labels["Co"] + labels["Khong"]
     print(f"Đã đánh giá: {done + labels['Khong_chac']}/{len(rows)}  ({dict(labels)})")
+    print("Người đánh giá:", dict(Counter(r.get("nguoi_danh_gia", "").strip() or "chua ghi" for r in rows)))
     if done:
         p = labels["Co"] / done
         half = 1.96 * math.sqrt(p * (1 - p) / done)  # khoảng tin cậy 95% (xấp xỉ chuẩn)

@@ -1,4 +1,4 @@
-﻿stt,pair_id,ID,cwe,severity,function,file,commit_url,advisory_url,diff,lien_quan,ghi_chu
+﻿stt,pair_id,ID,cwe,severity,function,file,commit_url,advisory_url,diff,lien_quan,ghi_chu,nguoi_danh_gia
 1,P001951,CVE-2022-2888,CWE-613,medium,UserManager.find_user,src/octoprint/access/users.py,https://github.com/octoprint/octoprint/commit/40e6217ac1a85cc5ed592873ae49db01d3005da4,https://osv.dev/vulnerability/CVE-2022-2888,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -1,6 +1,9 @@
@@ -12,7 +12,7 @@
 +                user.touch()
                  return user
  
-",,
+",Co,,Claude (AI)
 2,P005234,CVE-2026-115878,CWE-502 | CWE-94,high,_pack_pos_dict,stanza/utils/lemma/convert_lemma_dict.py,https://github.com/stanfordnlp/stanza/commit/b21e1c9b47b4fccff21d3b0a6c0687a19410c2f0,https://osv.dev/vulnerability/CVE-2026-115878,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -1,5 +1,5 @@
@@ -23,7 +23,7 @@
 +    raw = orjson.dumps(pos_dict)
      buf = io.BytesIO()
      with gzip.GzipFile(fileobj=buf, mode=""wb"", compresslevel=9) as gz:
-",,
+",Co,,Claude (AI)
 3,P008233,GHSA-32gv-6cf3-wcmq,,critical,_GenericHTTPChannelProtocol.dataReceived,src/twisted/web/http.py,https://github.com/twisted/twisted/commit/a40ab1ce5210f231abe7a448a54d7e88e48f2d5d,https://osv.dev/vulnerability/GHSA-32gv-6cf3-wcmq,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -21,5 +21,9 @@
@@ -47,7 +47,7 @@
 +                networkProducer.registerProducer(self._channel, True)
              else:
                  # Only HTTP/2 and HTTP/1.1 are supported right now.
-",,
+",Co,,Claude (AI)
 4,P008385,GHSA-g5ff-637f-6q2m,CWE-20 | CWE-22,high,embedding,litellm/llms/oobabooga/chat/oobabooga.py,https://github.com/berriai/litellm/commit/065faf6e695be64a1a367601271839914e4a6621,https://osv.dev/vulnerability/GHSA-g5ff-637f-6q2m,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -10,5 +10,5 @@
@@ -57,14 +57,14 @@
 +    if model.startswith((""http://"", ""https://"")):
          embeddings_url = model
      elif api_base:
-",,
+",Khong,"sửa nhận diện URL ở module oobabooga, không phải vertex_ai_credentials",Claude (AI)
 5,P001681,CVE-2021-41265,CWE-287,high,BaseSecurityManager.auth_ldap_server,flask_appbuilder/security/manager.py,https://github.com/dpgaspar/flask-appbuilder/commit/eba517aab121afa3f3f2edb011ec6bc4efd61fbc,https://osv.dev/vulnerability/CVE-2021-41265,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -1,3 +1,3 @@
      @property
 -    def auth_ldap_server(self):
 +    def auth_ldap_server(self) -> str:
-         return self.appbuilder.get_app.config[""AUTH_LDAP_SERVER""]",,
+         return self.appbuilder.get_app.config[""AUTH_LDAP_SERVER""]",Khong,chỉ thêm type hint,Claude (AI)
 6,P003658,CVE-2024-6839,CWE-41,medium,parse_resources,flask_cors/core.py,https://github.com/corydolphin/flask-cors/commit/e970988bea563e05e8b8f53fa7bcc134b5bf5c5f,https://osv.dev/vulnerability/CVE-2024-6839,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -5,12 +5,15 @@
@@ -90,7 +90,7 @@
 +        return sorted(resources, key=sort_key)
  
      elif isinstance(resources, str):
-",,
+",Co,,Claude (AI)
 7,P006891,CVE-2026-49264,CWE-79,medium,Client.prepare_token_revocation_request,oauthlib/oauth2/rfc6749/clients/base.py,https://github.com/oauthlib/oauthlib/commit/c888359f3c42bec235b2c5caab2069c9ed62457c,https://osv.dev/vulnerability/CVE-2026-49264,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -1,4 +1,4 @@
@@ -136,7 +136,7 @@
          return prepare_token_revocation_request(revocation_url, token,
 -                                                token_type_hint=token_type_hint, body=body, callback=callback,
 +                                                token_type_hint=token_type_hint, body=body,
-                                                 **kwargs)",,
+                                                 **kwargs)",Khong_chac,bỏ tham số JSONP phía client; lỗi nằm ở endpoint server,Claude (AI)
 8,P008042,CVE-2026-84377,CWE-918,medium,image_generation,litellm/proxy/image_endpoints/endpoints.py,https://github.com/berriai/litellm/commit/820f247a6abba55cd87d130bef7bba7be3b29d37,https://osv.dev/vulnerability/CVE-2026-84377,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -23,4 +23,5 @@
@@ -153,7 +153,7 @@
 +            reject_url_valued_destination(""model"", model)
  
          data[""model""] = (
-",,
+",Co,,Claude (AI)
 9,P007226,CVE-2026-55786,CWE-306 | CWE-78,high,main,src/core/api/server.py,https://github.com/flytohub/flyto-core/commit/db7f116b1d3c5dcf94aded00d14118f81f3e225e,https://osv.dev/vulnerability/CVE-2026-55786,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -9,4 +9,7 @@
@@ -163,7 +163,7 @@
 +    # the socket — a non-loopback bind without active auth is refused, not warned.
      app = create_app(port=port)
 +    enforce_bind_policy(host)
-     uvicorn.run(app, host=host, port=port)",,
+     uvicorn.run(app, host=host, port=port)",Co,,Claude (AI)
 10,P003931,CVE-2025-31116,CWE-918,medium,_check_url,mobsf/StaticAnalyzer/views/android/manifest_analysis.py,https://github.com/mobsf/mobile-security-framework-mobsf/commit/4b8bab5a9858c69fe13be4631b82d82186e0d3bd,https://osv.dev/vulnerability/CVE-2025-31116,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -13,4 +13,12 @@
@@ -179,7 +179,7 @@
 +                continue
              r = requests.get(url,
                               timeout=5,
-",,
+",Co,,Claude (AI)
 11,P000041,CVE-2011-4138,CWE-20,high,URLValidator.__call__,django/core/validators.py,https://github.com/django/django/commit/1a76dbefdfc60e2d5954c0ba614c3d054ba9c3f0,https://osv.dev/vulnerability/CVE-2011-4138,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -18,4 +18,5 @@
@@ -235,7 +235,7 @@
 -                else:
 -                    raise broken_error
              except: # urllib2.URLError, httplib.InvalidURL, etc.
-                 raise broken_error",,
+                 raise broken_error",Co,,Claude (AI)
 12,P001322,CVE-2020-36962,CWE-1236,critical,process_event_export,tendenci/apps/events/utils.py,https://github.com/tendenci/tendenci/commit/3e37622cac81440c5a1f97c39f112a2cf4a5450c,https://osv.dev/vulnerability/CVE-2020-36962,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -110,4 +110,5 @@
@@ -274,7 +274,7 @@
 +                    value = escape_csv(value)
                      data_row.append(value)
  
-",,
+",Co,,Claude (AI)
 13,P001814,CVE-2022-2054,CWE-77 | CWE-94,high,main,nuitka/__main__.py,https://github.com/nuitka/nuitka/commit/09647745d7cbb6ff32f9fa948f19d5558b32bcad,https://osv.dev/vulnerability/CVE-2022-2054,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -11,6 +11,6 @@
@@ -308,7 +308,7 @@
 +        setPthImportedPackages(ast.literal_eval(os.environ[""NUITKA_PTH_IMPORTED""]))
          del os.environ[""NUITKA_PTH_IMPORTED""]
  
-",,
+",Co,,Claude (AI)
 14,P004706,CVE-2026-105315,CWE-95,high,ElasticsearchSearchBackend._to_python,haystack/backends/elasticsearch_backend.py,https://github.com/django-haystack/django-haystack/commit/eb05f193c9771a68dcc8cfac6674a0d48a52ee9d,https://osv.dev/vulnerability/CVE-2026-105315,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -25,5 +25,5 @@
@@ -318,7 +318,7 @@
 +            converted_value = ast.literal_eval(value)
  
              # Try to handle most built-in types.
-",,
+",Co,,Claude (AI)
 15,P001606,CVE-2021-38540,CWE-306,critical,VariableModelView.varimport,airflow/www/views.py,https://github.com/apache/airflow/commit/bcec1df703cd4a01520a90c3f801cca6f97d9bfd,https://osv.dev/vulnerability/CVE-2021-38540,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -1,3 +1,4 @@
@@ -326,7 +326,7 @@
 +    @auth.has_access([(permissions.ACTION_CAN_CREATE, permissions.RESOURCE_VARIABLE)])
      @action_logging
      def varimport(self):
-",,
+",Co,,Claude (AI)
 16,P007367,CVE-2026-59821,CWE-94,low,get_favicon,litellm/proxy/proxy_server.py,https://github.com/berriai/litellm/commit/e50b4486d0f7aa0497185a1ebcdd2c91f1769eba,https://osv.dev/vulnerability/CVE-2026-59821,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -5,7 +5,5 @@
@@ -387,7 +387,7 @@
              return FileResponse(default_favicon, media_type=""image/x-icon"")
 -        raise HTTPException(
 -            status_code=404, detail=""Favicon not found""
--        )+        raise HTTPException(status_code=404, detail=""Favicon not found"")",,
+-        )+        raise HTTPException(status_code=404, detail=""Favicon not found"")",Khong,chỉ format lại code,Claude (AI)
 17,P000188,CVE-2013-0282,CWE-287,medium,Auth.authenticate,keystone/token/controllers.py,https://github.com/openstack/keystone/commit/9572bfc393f66f5ce3b44c0a77a9e29cc0374c6f,https://osv.dev/vulnerability/CVE-2013-0282,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -50,41 +50,8 @@
@@ -434,7 +434,7 @@
 -
              catalog_ref = self.catalog_api.get_catalog(
                  context=context,
-",,
+",Khong,"code cũ đã có kiểm tra; chỉ chuyển sang hàm dùng chung, lỗi nằm ở luồng EC2",Claude (AI)
 18,P008032,CVE-2026-84311,CWE-834,medium,PageObject._extract_text,pypdf/_page.py,https://github.com/py-pdf/pypdf/commit/d91ab705fd81ed1a9cec175c6958600dea1a4942,https://osv.dev/vulnerability/CVE-2026-84311,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -11,4 +11,5 @@
@@ -493,7 +493,7 @@
 +                        text = xform_text
                          extractor.output += text
                          if visitor_text is not None:
-",,
+",Co,,Claude (AI)
 19,P005148,CVE-2026-114610,CWE-400,medium,SVGObject.build_image,fpdf/svg.py,https://github.com/py-pdf/fpdf2/commit/d7bd1061205d50da6a541dadfdb9d66beb763f2f,https://osv.dev/vulnerability/CVE-2026-114610,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -1,4 +1,5 @@
@@ -502,7 +502,7 @@
 +        self._record_resolved_elements(1)
          href = None
          for key in xmlns_lookup(""xlink"", ""href""):
-",,
+",Co,,Claude (AI)
 20,P003444,CVE-2024-45034,CWE-250,high,initialize,airflow/settings.py,https://github.com/apache/airflow/commit/03e01e76d2203d37aa645096df195b4328665f6d,https://osv.dev/vulnerability/CVE-2024-45034,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -2,5 +2,5 @@
@@ -518,7 +518,7 @@
 +    prepare_syspath_for_dags_folder()
      global LOGGING_CLASS_PATH
      LOGGING_CLASS_PATH = configure_logging()
-",,
+",Co,,Claude (AI)
 21,P006508,CVE-2026-34726,CWE-22,medium,Worker.template_copy_root,copier/_main.py,https://github.com/copier-org/copier/commit/cb80a3ffc9c3787de3ed837e04ca29a0ff8ca3df,https://osv.dev/vulnerability/CVE-2026-34726,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -6,3 +6,6 @@
@@ -527,7 +527,7 @@
 -        return self.template.local_abspath / subdir+        path = (self.template.local_abspath / subdir).resolve()
 +        if not path.is_relative_to(self.template.local_abspath):
 +            raise ForbiddenPathError(path=Path(subdir))
-+        return path",,
++        return path",Co,,Claude (AI)
 22,P004120,CVE-2025-55178,CWE-20,medium,get_distribution_template,llama_stack/distributions/open-benchmark/open_benchmark.py,https://github.com/llamastack/llama-stack/commit/efdb5558b8dcab4d141678bfed0a405e2f312b6f,https://osv.dev/vulnerability/CVE-2025-55178,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -112,11 +112,4 @@
@@ -552,7 +552,7 @@
 -            scoring_functions=[""basic::bfcl""],
          ),
          BenchmarkInput(
-",,
+",Khong_chac,gỡ cấu hình dùng bộ chấm bfcl; hàm lỗi ở nơi khác,Claude (AI)
 23,P005696,CVE-2026-129227,CWE-674,medium,Tree.fromlist,nltk/tree/tree.py,https://github.com/nltk/nltk/commit/ae4c5c900a81608026a43bd4ed17ff048c447c8c,https://osv.dev/vulnerability/CVE-2026-129227,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -1,17 +1,29 @@
@@ -588,7 +588,7 @@
 +                    children.append(cls.fromlist(child, _depth + 1, max_depth))
 +                return Tree(label, children)
              else:
-                 return label",,
+                 return label",Co,,Claude (AI)
 24,P005843,CVE-2026-16584,CWE-455,high,call_aws_helper,src/aws-api-mcp-server/awslabs/aws_api_mcp_server/server.py,https://github.com/awslabs/mcp/commit/ab1bbebc097d674c1cdd4bd75a8f313be18473bf,https://osv.dev/vulnerability/CVE-2026-16584,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -37,24 +37,21 @@
@@ -632,7 +632,7 @@
 +            await request_consent(cli_command, ctx)
  
          if ir.command and ir.command.is_help_operation:
-",,
+",Co,,Claude (AI)
 25,P006166,CVE-2026-27809,CWE-190 | CWE-409 | CWE-617 | CWE-704 | CWE-755 | CWE-789,critical,decode,src/psd_tools/compression/rle.py,https://github.com/psd-tools/psd-tools/commit/6c0a78f195b5942757886a1863793fd5946c1fb1,https://osv.dev/vulnerability/CVE-2026-27809,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -3,4 +3,9 @@
@@ -688,7 +688,7 @@
 +            i += min(copy_count, available)  # advance by declared amount or to end
 +        # bit == 128: no-op
  
-     return bytes(result)",,
+     return bytes(result)",Co,,Claude (AI)
 26,P008414,GHSA-pxh4-856f-4h89,CWE-347,high,HMACAlgorithm.from_jwk,jwt/algorithms.py,https://github.com/jpadilla/pyjwt/commit/af8181ca0bec5e6b372fbba9afbe23702b787ceb,https://osv.dev/vulnerability/GHSA-pxh4-856f-4h89,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -14,3 +14,6 @@
@@ -697,7 +697,7 @@
 -        return base64url_decode(obj[""k""])+        key_bytes = base64url_decode(obj[""k""])
 +        if len(key_bytes) == 0:
 +            raise InvalidKeyError(""HMAC key must not be empty."")
-+        return key_bytes",,
++        return key_bytes",Co,,Claude (AI)
 27,P001250,CVE-2020-26244,CWE-325 | CWE-347,medium,verify_id_token,src/oic/oic/message.py,https://github.com/openidc/pyoidc/commit/62f8d753fa17c8b1f29f8be639cf0b33afb02498,https://osv.dev/vulnerability/CVE-2020-26244,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -37,9 +37,11 @@
@@ -723,7 +723,7 @@
 +        if ""code"" in instance and hfunc is not None:
              if ""c_hash"" not in idt:
                  raise MissingRequiredAttribute(""Missing c_hash property"", idt)
-",,
+",Co,,Claude (AI)
 28,P005577,CVE-2026-128066,CWE-770,medium,ImageFileDirectory_v2.load,src/PIL/TiffImagePlugin.py,https://github.com/python-pillow/pillow/commit/4908edaf7f416616784c7c03d8c1a60153710ffb,https://osv.dev/vulnerability/CVE-2026-128066,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -2,4 +2,7 @@
@@ -751,13 +751,13 @@
 +                        warnings.warn(f""Tag data larger than file. Skipping tag {tag}"")
                          continue
                      fp.seek(offset)
-",,
+",Co,,Claude (AI)
 29,P001469,CVE-2021-25963,CWE-79,medium,command_dispatch,shuup/xtheme/views/command.py,https://github.com/shuup/shuup/commit/75714c37e32796eb7cbb0d977af5bcaa26573588,https://osv.dev/vulnerability/CVE-2021-25963,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -13,3 +13,3 @@
          if response:
              return response
--    raise Problem(""Error! Unknown command: `%r`"" % command)+    raise Problem(""Error! Unknown command: `%r`"" % escape(command))",,
+-    raise Problem(""Error! Unknown command: `%r`"" % command)+    raise Problem(""Error! Unknown command: `%r`"" % escape(command))",Co,,Claude (AI)
 30,P004786,CVE-2026-106441,CWE-94,high,Hydra.multirun,hydra/_internal/hydra.py,https://github.com/hydra-ecosystem/hydra/commit/76bfc30ce1f3105416941dd2e3a562568e369120,https://osv.dev/vulnerability/CVE-2026-106441,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -20,5 +20,7 @@
@@ -769,7 +769,7 @@
 +                target_whitelist=_get_active_target_whitelist(),
              ),
              task_function=task_function,
-",,
+",Khong_chac,chỉ truyền whitelist sang hàm khác,Claude (AI)
 31,P004712,CVE-2026-105697,CWE-78,critical,MCPStdio.build_output,src/lfx/src/lfx/components/deactivated/mcp_stdio.py,https://github.com/langflow-ai/langflow/commit/eba285edf1dd4a33bf23a9cb8113c991fcdf3d1d,https://osv.dev/vulnerability/CVE-2026-105697,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -1,4 +1,12 @@
@@ -785,7 +785,7 @@
 +            validate_mcp_stdio_config(command, args, None)
              self.tools = await self.client.connect_to_server(self.command)
  
-",,
+",Co,,Claude (AI)
 32,P007494,CVE-2026-61667,CWE-89 | CWE-95,critical,DatasetManager.addDatasetAnnotation,src/DIRAC/DataManagementSystem/DB/FileCatalogComponents/DatasetManager/DatasetManager.py,https://github.com/diracgrid/dirac/commit/55ecbd729242ddbe06251b57895873cc468f5a1a,https://osv.dev/vulnerability/CVE-2026-61667,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -10,9 +10,10 @@
@@ -801,7 +801,7 @@
 +                result = self.db._update(req, args=args, conn=connection)
                  if not result[""OK""]:
                      failed[dataset] = ""Failed to add annotation""
-",,
+",Co,,Claude (AI)
 33,P002308,CVE-2023-25392,CWE-295,medium,_deploy_image_loaded_to_local_registry,bigflow/deploy.py,https://github.com/allegro/bigflow/commit/7e956661f76907594e8c82e8fb0af76dbea2a0fc,https://osv.dev/vulnerability/CVE-2023-25392,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -5,4 +5,5 @@
@@ -817,7 +817,7 @@
 +    authenticate_to_registry(auth_method, vault_endpoint, vault_secret, vault_endpoint_verify)
      bf_commons.run_process(['docker', 'push', docker_image])
      bf_commons.run_process(['docker', 'push', docker_image_latest])
-",,
+",Khong_chac,chỉ truyền tham số verify sang hàm khác,Claude (AI)
 34,P005062,CVE-2026-113776,CWE-78 | CWE-94,high,ViaTemplateActivator.instantiate_template,src/virtualenv/activation/via_template.py,https://github.com/pypa/virtualenv/commit/602b26623a724827ff171bf11fef4ad186d01f74,https://osv.dev/vulnerability/CVE-2026-113776,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -3,6 +3,7 @@
@@ -830,7 +830,7 @@
 +        # one pass over the template, so a placeholder name inside an already quoted value (a path component named
 +        # __VIRTUAL_NAME__) stays data instead of being rewritten by a later key from inside the finished literal
 +        pattern = re.compile(""|"".join(re.escape(key) for key in sorted(substitutions, key=len, reverse=True)))
-+        return pattern.sub(lambda match: substitutions[match.group()], text)",,
++        return pattern.sub(lambda match: substitutions[match.group()], text)",Co,,Claude (AI)
 35,P000405,CVE-2014-3539,CWE-502,critical,_SocketReceiver.__init__,rope/base/oi/doa.py,https://github.com/python-rope/rope/commit/b01da7aab5cd02129941d2a900e6e5e3b5f7d4fb,https://osv.dev/vulnerability/CVE-2014-3539,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -2,7 +2,9 @@
@@ -844,7 +844,7 @@
 +                self.server_socket.bind(('localhost', self.data_port))
                  break
              except socket.error:
-",,
+",Co,,Claude (AI)
 36,P006043,CVE-2026-25580,CWE-918,high,ImageUrl.__init__,pydantic_ai_slim/pydantic_ai/messages.py,https://github.com/pydantic/pydantic-ai/commit/d398bc9d39aecca6530fa7486a410d5cce936301,https://osv.dev/vulnerability/CVE-2026-25580,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -5,5 +5,5 @@
@@ -854,7 +854,7 @@
 +        force_download: ForceDownloadMode = False,
          vendor_metadata: dict[str, Any] | None = None,
          kind: Literal['image-url'] = 'image-url',
-",,
+",Khong,chỉ đổi type hint,Claude (AI)
 37,P005956,CVE-2026-23877,CWE-25,medium,open_in_file_manager,src/swingmusic/api/folder.py,https://github.com/swingmx/swingmusic/commit/9a915ca62af1502b9550722df82f5d432cb73de3,https://osv.dev/vulnerability/CVE-2026-23877,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -5,6 +5,17 @@
@@ -875,7 +875,7 @@
 +
 +    show_in_file_manager(str(resolved_path))
  
-     return {""success"": True}",,
+     return {""success"": True}",Co,,Claude (AI)
 38,P007554,CVE-2026-63634,CWE-1286 | CWE-20,medium,_match_transfer_calldata,src/mpp/methods/tempo/intents.py,https://github.com/tempoxyz/pympp/commit/57a750d0d980b8e6c3bea62a40b7621f176ff1f0,https://osv.dev/vulnerability/CVE-2026-63634,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -1,7 +1,4 @@
@@ -909,7 +909,7 @@
 -            return False
          decoded_memo = ""0x"" + call_data_hex[136:200]
          memo_clean = expected_memo.lower()
-",,
+",Co,,Claude (AI)
 39,P006917,CVE-2026-50024,CWE-22 | CWE-23,medium,GitHacker.add_folder,githacker/__main__.py,https://github.com/wangyihang/githacker/commit/5f2a8ba,https://osv.dev/vulnerability/CVE-2026-50024,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -2,22 +2,28 @@
@@ -954,7 +954,7 @@
 +                relative = urlparse(file_url).path[len(self._origin_path):]
 +                # add_task validates each segment via _is_safe_path_segment,
 +                # so empty / "".."" / NUL components are rejected centrally.
-+                self.add_task([s for s in relative.split('/') if s])",,
++                self.add_task([s for s in relative.split('/') if s])",Co,,Claude (AI)
 40,P001485,CVE-2021-29430,CWE-20 | CWE-400 | CWE-770,high,SslComponents.makeTrustRoot,sydent/http/httpcommon.py,https://github.com/matrix-org/sydent/commit/89071a1a754c69a50deac89e6bb74002d4cda19d,https://osv.dev/vulnerability/CVE-2021-29430,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -8,5 +8,5 @@
@@ -964,7 +964,7 @@
 +            except Exception:
                  logger.warn(""Failed to open CA cert file %s"", caCertFilename)
                  raise
-",,
+",Khong,chỉ đổi except: thành except Exception,Claude (AI)
 41,P006533,CVE-2026-35459,CWE-918,critical,HTTPChunk.get_handle,src/pyload/core/network/http/http_chunk.py,https://github.com/pyload/pyload/commit/33c55da084320430edfd941b60e3da0eb1be9443,https://osv.dev/vulnerability/CVE-2026-35459,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -8,4 +8,5 @@
@@ -973,7 +973,7 @@
 +        self.c.setopt(pycurl.PREREQFUNCTION, self._pre_request_callback)
  
          # request all bytes, since some servers in russia seems to have a defect
-",,
+",Co,,Claude (AI)
 42,P008166,CVE-2026-94624,CWE-770,medium,P2PSecondaryTierManager._get_or_create_session,vllm/v1/kv_offload/tiering/p2p/manager.py,https://github.com/vllm-project/vllm/commit/93d2cab35e8ae66bbaa1dea1c077986d5a79eb80,https://osv.dev/vulnerability/CVE-2026-94624,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -1,24 +1,52 @@
@@ -1042,7 +1042,7 @@
 +            return None
 +
          self._sessions[peer_id] = session
-         return session",,
+         return session",Co,,Claude (AI)
 43,P001907,CVE-2022-2514,CWE-79,medium,help_page,src/fava/application.py,https://github.com/beancount/fava/commit/ca9e3882c7b5fbf5273ba52340b9fea6a99f3711,https://osv.dev/vulnerability/CVE-2022-2514,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -13,8 +13,10 @@
@@ -1060,7 +1060,7 @@
 +            )
          ),
          HELP_PAGES=HELP_PAGES,
-",,
+",Khong_chac,bọc Markup để thích ứng với autoescape; hàm này không trực tiếp lỗi,Claude (AI)
 44,P006970,CVE-2026-53710,CWE-693 | CWE-94,critical,main,mcp-servers/python/python_sandbox_server/src/python_sandbox_server/server_fastmcp.py,https://github.com/ibm/mcp-context-forge/commit/63a2900e6301b9c8a483a38d3737a1beb3a7ce89,https://osv.dev/vulnerability/CVE-2026-53710,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -16,6 +16,27 @@
@@ -1093,7 +1093,7 @@
 +        uvicorn.run(secured_app, host=args.host, port=args.port)
      else:
          logger.info(""Starting Python Sandbox FastMCP Server on stdio"")
-",,
+",Co,,Claude (AI)
 45,P008296,GHSA-785h-76cm-cpmf,CWE-116 | CWE-79,low,TomSelectModelWidget.get_instance_url_context,src/django_tomselect/widgets.py,https://github.com/omenapps/django-tomselect/commit/0990ed36c8874f9d42fa9deff7734bf8dcd46d40,https://osv.dev/vulnerability/GHSA-785h-76cm-cpmf,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -10,5 +10,5 @@
@@ -1117,7 +1117,7 @@
 +                urls[""delete_url""] = escape(reverse(autocomplete_view.delete_url, args=[obj.pk]))
              except NoReverseMatch:
                  package_logger.warning(
-",,
+",Co,,Claude (AI)
 46,P008045,CVE-2026-84377,CWE-918,medium,ProxyBaseLLMRequestProcessing.common_processing_pre_call_logic,litellm/proxy/common_request_processing.py,https://github.com/berriai/litellm/commit/c898d341c02299cf2506d0d8e84cc67953043593,https://osv.dev/vulnerability/CVE-2026-84377,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -144,4 +144,7 @@
@@ -1128,7 +1128,7 @@
 +
          self.data[""model""] = (
              general_settings.get(""completion_model"", None)  # server default
-",,
+",Co,,Claude (AI)
 47,P006523,CVE-2026-34760,CWE-20,medium,BaseRenderer.warmup,vllm/renderers/base.py,https://github.com/vllm-project/vllm/commit/c7f98b4d0a63b32ed939e2b6dfaa8a626e9b46c4,https://osv.dev/vulnerability/CVE-2026-34760,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -5,7 +5,4 @@
@@ -1139,7 +1139,7 @@
 -        - Importing libraries such as librosa triggers JIT compilation.
          """"""
          from vllm.entrypoints.chat_utils import ChatTemplateResolutionError
-",,
+",Khong,chỉ xoá docstring,Claude (AI)
 48,P004237,CVE-2025-61677,CWE-502,low,Serializable.serialize,src/datachain/data_storage/serializer.py,https://github.com/iterative/datachain/commit/914b95610620d50c8d9bee506ccbfa7d4d57fdc0,https://osv.dev/vulnerability/CVE-2025-61677,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -1,6 +1,5 @@
@@ -1151,7 +1151,7 @@
 -        return base64.b64encode(pickle.dumps(self.clone_params())).decode()+        """"""Return a base64-encoded JSON string with registered callable + params.""""""
 +        _ensure_default_callables_registered()
 +        data = self.clone_params()
-+        return base64.b64encode(json.dumps(self._prepare(data)).encode()).decode()",,
++        return base64.b64encode(json.dumps(self._prepare(data)).encode()).decode()",Co,,Claude (AI)
 49,P006880,CVE-2026-48891,CWE-200,medium,get_scheduling_dependencies,airflow-core/src/airflow/api_fastapi/core_api/services/ui/dependencies.py,https://github.com/apache/airflow/commit/e61c9bac30a7b1a7f68589629f10c4cb247c683e,https://osv.dev/vulnerability/CVE-2026-48891,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -13,4 +13,18 @@
@@ -1173,7 +1173,7 @@
 +
                  # Add nodes
                  nodes_dict[dag_node_id] = {""id"": dag_node_id, ""label"": dag, ""type"": ""dag""}
-",,
+",Co,,Claude (AI)
 50,P007851,CVE-2026-7723,CWE-287,high,stream_events_in,src/prefect/server/api/events.py,https://github.com/prefecthq/prefect/commit/0d3ab3c2d3f9f98abfafdf7b9f6d4f8ed3925e40,https://osv.dev/vulnerability/CVE-2026-7723,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -3,7 +3,20 @@
@@ -1200,7 +1200,7 @@
 +        await websocket.accept()
  
      try:
-",,
+",Khong,code cũ đã bắt xác thực; diff nới lại để tương thích khi không cấu hình auth,Claude (AI)
 51,P008404,GHSA-mfjm-vh54-3f96,,medium,CookiesMiddleware.process_response,scrapy/downloadermiddlewares/cookies.py,https://github.com/scrapy/scrapy/commit/e865c4430e58a4faa0e0766b23830f8423d6167a,https://osv.dev/vulnerability/GHSA-mfjm-vh54-3f96,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -6,5 +6,7 @@
@@ -1212,7 +1212,7 @@
 +
          self._debug_set_cookie(response, spider)
  
-",,
+",Co,,Claude (AI)
 52,P008486,GHSA-wccx-j62j-r448,CWE-693,high,load,fickling/loader.py,https://github.com/trailofbits/fickling/commit/8c24c6edabceab156cfd41f4d70b650e1cdad1f7,https://osv.dev/vulnerability/GHSA-wccx-j62j-r448,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -14,5 +14,5 @@
@@ -1222,13 +1222,13 @@
 +        return _original_pickle_loads(pickled_data.dumps(), *args, **kwargs)
      if pickled_data.has_invalid_opcode:
          raise UnsafeFileError(
-",,
+",Khong_chac,thích ứng để tránh gọi lại hook; hàm này không trực tiếp lỗi,Claude (AI)
 53,P000415,CVE-2014-3994,CWE-79,medium,json_dumps,djblets/util/templatetags/djblets_js.py,https://github.com/djblets/djblets/commit/77a68c03cd619a0996f3f37337b8c39ca6643d6e,https://osv.dev/vulnerability/CVE-2014-3994,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -6,3 +6,3 @@
          result = json.dumps(value, indent=indent, cls=DjbletsJSONEncoder)
  
--    return mark_safe(result)+    return mark_safe(force_text(result).translate(_safe_js_escapes))",,
+-    return mark_safe(result)+    return mark_safe(force_text(result).translate(_safe_js_escapes))",Co,,Claude (AI)
 54,P003678,CVE-2024-8019,CWE-434,critical,_legacy_main,src/lightning/fabric/cli.py,https://github.com/lightning-ai/pytorch-lightning/commit/330af381de88cff17515418a341cbc1f9f127f9a,https://osv.dev/vulnerability/CVE-2024-8019,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -6,16 +6,10 @@
@@ -1254,7 +1254,7 @@
 +            _main()
              return
  
-",,
+",Khong,"bỏ lệnh CLI cũ, không phải endpoint upload",Claude (AI)
 55,P002113,CVE-2022-39348,CWE-79 | CWE-80,medium,HTTPAuthSessionWrapper._authorizedResource,src/twisted/web/_auth/wrapper.py,https://github.com/twisted/twisted/commit/f2f5e81c03f14e253e85fe457e646130780db40b,https://osv.dev/vulnerability/CVE-2022-39348,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -19,5 +19,5 @@
@@ -1263,7 +1263,7 @@
 -            return ErrorPage(500, None, None)
 +            return _UnsafeErrorPage(500, ""Internal Error"", """")
          else:
-             return util.DeferredResource(self._login(credentials))",,
+             return util.DeferredResource(self._login(credentials))",Khong,"đổi sang lớp mới, nội dung là chuỗi cố định nên không có XSS ở đây",Claude (AI)
 56,P000800,CVE-2017-7481,CWE-20,critical,Templar._do_template,lib/ansible/template/__init__.py,https://github.com/ansible/ansible/commit/fd30f5328986f9e1da434474481f32bf918a600c,https://osv.dev/vulnerability/CVE-2017-7481,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -53,5 +53,5 @@
@@ -1273,7 +1273,7 @@
 +            self.cur_context = new_context = t.new_context(jvars, shared=True)
              rf = t.root_render_func(new_context)
  
-",,
+",Khong_chac,chỉ lưu context cho hàm khác dùng,Claude (AI)
 57,P001680,CVE-2021-41265,CWE-287,high,BaseSecurityManager.__init__,flask_appbuilder/security/manager.py,https://github.com/dpgaspar/flask-appbuilder/commit/eba517aab121afa3f3f2edb011ec6bc4efd61fbc,https://osv.dev/vulnerability/CVE-2021-41265,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -13,4 +13,5 @@
@@ -1282,7 +1282,7 @@
 +        app.config.setdefault(""AUTH_API_LOGIN_ALLOW_MULTIPLE_PROVIDERS"", False)
  
          # LDAP Config
-",,
+",Khong_chac,chỉ thêm giá trị cấu hình mặc định,Claude (AI)
 58,P007035,CVE-2026-54549,CWE-918,high,try_multiple_download_methods,meta_ads_mcp/core/utils.py,https://github.com/pipeboard-co/meta-ads-mcp/commit/7d9926336bbdac6285a988d043c4ccfe126c94c5,https://osv.dev/vulnerability/CVE-2026-54549,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -8,12 +8,21 @@
@@ -1340,7 +1340,7 @@
          print(f""Method 3 failed: {str(e)}"")
 -    
 +
-     return None",,
+     return None",Co,,Claude (AI)
 59,P007701,CVE-2026-71322,CWE-862,medium,CertificateExport.post,lemur/certificates/views.py,https://github.com/netflix/lemur/commit/5683bbea8b10cce07f9a8abf1e4a7d3b2031c585,https://osv.dev/vulnerability/CVE-2026-71322,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -74,4 +74,5 @@
@@ -1391,7 +1391,7 @@
 +            cert.body, cert.chain, private_key, options
          )
  
-",,
+",Co,,Claude (AI)
 60,P002333,CVE-2023-26043,CWE-611,medium,dataset_style_upload,geonode/geoserver/views.py,https://github.com/geonode/geonode/commit/2fdfe919f299b21f1609bf898f9dcfde58770ac0,https://osv.dev/vulnerability/CVE-2023-26043,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -24,5 +24,5 @@
@@ -1401,7 +1401,7 @@
 +                etree.XML(sld, parser=etree.XMLParser(resolve_entities=False))
          except Exception:
              logger.exception(""The uploaded SLD file is not valid XML"")
-",,
+",Co,,Claude (AI)
 61,P007898,CVE-2026-77316,CWE-918,high,_call_openai_aiohttp,src/core/modules/atomic/llm/chat.py,https://github.com/flytohub/flyto-core/commit/bf748df864d348004cf45d830bc59f62c5c4a58a,https://osv.dev/vulnerability/CVE-2026-77316,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -31,5 +31,5 @@
@@ -1411,7 +1411,7 @@
 +    async with guarded_client_session(timeout=timeout) as session:
          async with session.post(url, headers=headers, json=payload) as response:
              result = await response.json()
-",,
+",Co,,Claude (AI)
 62,P003750,CVE-2025-13030,CWE-306,high,UploadView.post,mdeditor/views.py,https://github.com/pylixm/django-mdeditor/commit/3e80f9edcabc5d2fc136b05a501964b8a5e97cfe,https://osv.dev/vulnerability/CVE-2025-13030,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -2,4 +2,13 @@
@@ -1442,7 +1442,7 @@
 +                'message': ""File format not recognized."",
                  'url': """"
              })
-",,
+",Co,,Claude (AI)
 63,P001999,CVE-2022-31027,CWE-639,medium,CILogonLoginHandler.authorize_redirect,oauthenticator/cilogon.py,https://github.com/jupyterhub/oauthenticator/commit/5cd2d1816f90dc5c946e6e38fd2d0ba535624c5c,https://osv.dev/vulnerability/CVE-2022-31027,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -2,6 +2,9 @@
@@ -1457,7 +1457,7 @@
 +            extra_params[""selected_idp""] = idps
          if self.authenticator.skin:
              extra_params[""skin""] = self.authenticator.skin
-",,
+",Khong,"chỉ đổi danh sách IdP hiển thị, không phải kiểm tra quyền",Claude (AI)
 64,P007484,CVE-2026-61667,CWE-89 | CWE-95,critical,DatasetManager.__findFullPathDatasets,src/DIRAC/DataManagementSystem/DB/FileCatalogComponents/DatasetManager/DatasetManager.py,https://github.com/diracgrid/dirac/commit/55ecbd729242ddbe06251b57895873cc468f5a1a,https://osv.dev/vulnerability/CVE-2026-61667,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -19,11 +19,15 @@
@@ -1478,7 +1478,7 @@
 +        result = self.db._query(req, args=args, conn=connection)
          if not result[""OK""]:
              return result
-",,
+",Co,,Claude (AI)
 65,P007690,CVE-2026-71211,CWE-918,high,_client_provides_auth,mlflow/gateway/providers/base.py,https://github.com/mlflow/mlflow/commit/96b7d900e14227e0821981409d86f5fb6c59b386,https://osv.dev/vulnerability/CVE-2026-71211,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -5,5 +5,5 @@
@@ -1487,7 +1487,7 @@
 -    is_credential_agent = any(user_agent.startswith(agent) for agent in _USER_CREDENTIAL_AGENTS)
 +    is_credential_agent = any(agent in user_agent for agent in _USER_CREDENTIAL_AGENTS)
      has_auth = any(key in lower_headers for key in _CLIENT_AUTH_HEADERS)
-     return is_credential_agent and has_auth",,
+     return is_credential_agent and has_auth",Khong,"đổi cách nhận diện user-agent, không liên quan SSRF qua api_base",Claude (AI)
 66,P004112,CVE-2025-54886,CWE-502,high,Card._model,skops/card/_model_card.py,https://github.com/skops-dev/skops/commit/29d61ea8a92f2bde6830e8f32cc72a1a87211cda,https://osv.dev/vulnerability/CVE-2025-54886,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -1,4 +1,4 @@
@@ -1495,7 +1495,7 @@
      def _model(self):
 -        model = _load_model(self.model, self.trusted)
 +        model = _load_model(self.model, self.trusted, self.allow_pickle)
-         return model",,
+         return model",Khong_chac,chỉ truyền cờ allow_pickle xuống hàm khác,Claude (AI)
 67,P006587,CVE-2026-40192,CWE-400 | CWE-770,high,FitsGzipDecoder.decode,src/PIL/FitsImagePlugin.py,https://github.com/python-pillow/pillow/commit/3cb854e8b2bab43f40e342e665f9340d861aa628,https://osv.dev/vulnerability/CVE-2026-40192,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -1,15 +1,16 @@
@@ -1524,7 +1524,7 @@
 +                    offset += 4
 +                rows.append(row)
          self.set_as_raw(bytes([pixel for row in rows[::-1] for pixel in row]))
-         return -1, 0",,
+         return -1, 0",Co,,Claude (AI)
 68,P005040,CVE-2026-113713,CWE-377,medium,FromAppData.__init__,src/virtualenv/seed/embed/via_app_data/via_app_data.py,https://github.com/pypa/virtualenv/commit/b81995c3feab9e1edb453c75ffc6616e1a77335e,https://osv.dev/vulnerability/CVE-2026-113713,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -1,3 +1,5 @@
@@ -1532,7 +1532,7 @@
          super().__init__(options)
 -        self.symlinks = options.symlink_app_data+        self.symlinks = options.symlink_app_data and not self.app_data.transient
 +        if options.symlink_app_data and self.app_data.transient:
-+            LOGGER.debug(""copy seed packages because temporary app-data is removed after creation"")",,
++            LOGGER.debug(""copy seed packages because temporary app-data is removed after creation"")",Co,,Claude (AI)
 69,P008223,GHSA-2xwp-m7mq-7q3r,CWE-326,low,aws_kms_master_key_provider,src/aws_encryption_sdk_cli/key_providers.py,https://github.com/aws/aws-encryption-sdk-cli/commit/7d21b8051cab9e52e056fe427d2bff19cf146460,https://osv.dev/vulnerability/GHSA-2xwp-m7mq-7q3r,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -39,4 +39,10 @@
@@ -1545,7 +1545,7 @@
 +            kwargs[""discovery_filter""] = discovery_filter  # type: ignore
 +
          return DiscoveryAwsKmsMasterKeyProvider(**kwargs)
-     return StrictAwsKmsMasterKeyProvider(**kwargs)",,
+     return StrictAwsKmsMasterKeyProvider(**kwargs)",Khong_chac,thêm discovery filter; lỗi strict mode có thể nằm chỗ khác,Claude (AI)
 70,P007846,CVE-2026-76818,CWE-494,high,bootstrap_rtkx,src/axon/context/rtk_bootstrap.py,https://github.com/sammyjdev/axon/commit/398e47d5d2b1e1ba88c8d2bac90ac30811a9152b,https://osv.dev/vulnerability/CVE-2026-76818,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -7,14 +7,23 @@
@@ -1574,7 +1574,7 @@
 -            raise BootstrapError(f""Failed to download {url}: {exc}"") from exc
 +            raise BootstrapError(f""Failed to download release assets for {tag}: {exc}"") from exc
 +        _verify_checksum(archive, checksums_path, artifact)
-         return _extract_binary(archive, target, dest_dir)",,
+         return _extract_binary(archive, target, dest_dir)",Co,,Claude (AI)
 71,P006585,CVE-2026-40110,CWE-625 | CWE-777,high,WebSocketMixin.check_origin,jupyter_server/base/websocket.py,https://github.com/jupyter-server/jupyter_server/commit/057869a327c46730afede3eab0ca2d2e3e74acea,https://osv.dev/vulnerability/CVE-2026-40110,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -30,5 +30,5 @@
@@ -1584,7 +1584,7 @@
 +            allow = self._origin_matches_pat(origin)
          else:
              # No CORS headers deny the request
-",,
+",Co,,Claude (AI)
 72,P007095,CVE-2026-54707,CWE-863,medium,ReceiveModeWeb.define_routes,cli/onionshare_cli/web/receive_mode.py,https://github.com/onionshare/onionshare/commit/a090e97193efc91fbeac9dace7793ea568b83cf5,https://osv.dev/vulnerability/CVE-2026-54707,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -20,8 +20,10 @@
@@ -1639,7 +1639,7 @@
 +        )
          def upload_ajax_public():
              if not self.can_upload:
-",,
+",Co,,Claude (AI)
 73,P003318,CVE-2024-37300,CWE-863,high,GlobusOAuthenticator.check_allowed,oauthenticator/globus.py,https://github.com/jupyterhub/oauthenticator/commit/d1aea05fa89f2beae15ab0fa0b0d071030f79654,https://osv.dev/vulnerability/CVE-2024-37300,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -8,17 +8,4 @@
@@ -1660,7 +1660,7 @@
 -                raise web.HTTPError(403, message)
  
          if await super().check_allowed(username, auth_model):
-",,
+",Co,,Claude (AI)
 74,P004823,CVE-2026-107286,CWE-772,high,ConcurrencyLimiter.acquire,pydantic_ai_slim/pydantic_ai/concurrency.py,https://github.com/pydantic/pydantic-ai/commit/453f19feeb7ab1d789f9393b1723c6a73b3d77b2,https://osv.dev/vulnerability/CVE-2026-107286,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -37,5 +37,5 @@
@@ -1670,7 +1670,7 @@
 +                'max_running': self._max_running,
              }
              if self._name is not None:
-",,
+",Khong,chỉ đổi thuộc tính ghi telemetry,Claude (AI)
 75,P004407,CVE-2025-67502,CWE-601,medium,TestMultiuser.test_login,tests.py,https://github.com/remram44/taguette/commit/67de2d2612e7e2572c61cd9627f89c2bfd0f2a36,https://osv.dev/vulnerability/CVE-2025-67502,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -89,4 +89,24 @@
@@ -1698,7 +1698,7 @@
 +
          # Check redirect to account
          async with self.aget('/.well-known/change-password') as response:
-",,
+",Khong,"hàm test, không phải code có lỗ hổng (lọt bộ lọc tests.py)",Claude (AI)
 76,P000151,CVE-2012-4571,CWE-326,high,CryptedFileKeyring.encrypt,keyring/backend.py,https://github.com/jaraco/keyring/commit/162f2ed0e39e16d561732b9fad8af6cd2341d7bd,https://osv.dev/vulnerability/CVE-2012-4571,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -1,5 +1,2 @@
@@ -1706,7 +1706,7 @@
 -        """"""Encrypt the given password using the pycryto.
 -        """"""
 -        crypter = self._init_crypter()
--        return crypter.encrypt(password)+        raise NotImplementedError()",,
+-        return crypter.encrypt(password)+        raise NotImplementedError()",Khong_chac,"tách thành hàm trừu tượng, phần mã hoá chuyển sang lớp khác",Claude (AI)
 77,P000542,CVE-2015-5159,CWE-20,high,Application.__call__,kdcproxy/__init__.py,https://github.com/latchset/kdcproxy/commit/f274aa6787cb8b3ec1cc12c440a56665b7231882,https://osv.dev/vulnerability/CVE-2015-5159,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -10,5 +10,9 @@
@@ -1720,7 +1720,7 @@
 +                raise HTTPException(413, ""Request entity too large."")
              try:
                  pr = codec.decode(env[""wsgi.input""].read(length))
-",,
+",Co,,Claude (AI)
 78,P002455,CVE-2023-35934,CWE-200 | CWE-601,medium,AxelFD._make_cmd,yt_dlp/downloader/external.py,https://github.com/yt-dlp/yt-dlp/commit/1ceb657bdd254ad961489e5060f2ccc7d556b729,https://osv.dev/vulnerability/CVE-2023-35934,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -4,4 +4,7 @@
@@ -1731,7 +1731,7 @@
 +            cmd += [f'Cookie: {cookie_header}', '--max-redirect=0']
          cmd += self._configuration_args()
          cmd += ['--', info_dict['url']]
-",,
+",Co,,Claude (AI)
 79,P007507,CVE-2026-62240,CWE-918,high,WebPageLoader.load,lib/crewai-tools/src/crewai_tools/rag/loaders/webpage_loader.py,https://github.com/crewaiinc/crewai/commit/5d4851eac797cafc45b726f65747fe2c9520fc42,https://osv.dev/vulnerability/CVE-2026-62240,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -11,5 +11,5 @@
@@ -1741,7 +1741,7 @@
 +            response = safe_get(url, timeout=15, headers=headers)
              response.encoding = response.apparent_encoding
  
-",,
+",Co,,Claude (AI)
 80,P008020,CVE-2026-83801,CWE-79,medium,ModuleForm.__init__,nautobot/dcim/forms.py,https://github.com/nautobot/nautobot/commit/e6ff20d50e0759135c6d278e7b2ceec56ed9b3c8,https://osv.dev/vulnerability/CVE-2026-83801,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -9,7 +9,8 @@
@@ -1756,7 +1756,7 @@
 +                    )
  
                  if parent_bay.requires_first_party_modules:
-",,
+",Co,,Claude (AI)
 81,P005897,CVE-2026-22680,CWE-862,medium,get_task,openviking/server/routers/tasks.py,https://github.com/volcengine/openviking/commit/8c1c3f3608364ee0bb0e45f73478771a68aebdf5,https://osv.dev/vulnerability/CVE-2026-22680,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -1,7 +1,14 @@
@@ -1776,7 +1776,7 @@
 +    )
      if not task:
          raise HTTPException(status_code=404, detail=""Task not found or expired"")
-",,
+",Co,,Claude (AI)
 82,P003274,CVE-2024-34062,CWE-74,low,cast,tqdm/cli.py,https://github.com/tqdm/tqdm/commit/4e613f84ed2ae029559f539464df83fa91feb316,https://osv.dev/vulnerability/CVE-2024-34062,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -7,5 +7,5 @@
@@ -1819,7 +1819,7 @@
 +            return float(val)
 +        except ValueError as exc:
 +            raise TqdmTypeError(f""{val} : {typ}"") from exc
-+    raise TqdmTypeError(f""{val} : {typ}"")",,
++    raise TqdmTypeError(f""{val} : {typ}"")",Co,,Claude (AI)
 83,P004261,CVE-2025-61920,CWE-20 | CWE-400 | CWE-770,high,extract_segment,authlib/jose/util.py,https://github.com/authlib/authlib/commit/867e3f87b072347a1ae9cf6983cc8bbf88447e5e,https://osv.dev/vulnerability/CVE-2025-61920,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -1,3 +1,6 @@
@@ -1829,7 +1829,7 @@
 +
      try:
          return urlsafe_b64decode(segment)
-",,
+",Co,,Claude (AI)
 84,P007955,CVE-2026-78679,CWE-200 | CWE-88,medium,Diffable.diff,git/diff.py,https://github.com/gitpython-developers/gitpython/commit/1b0d2d9b91575f7db44ef4ff58ac37fc9335e5f6,https://osv.dev/vulnerability/CVE-2026-78679,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -35,6 +35,6 @@
@@ -1849,7 +1849,7 @@
 +                clusterable_short_options=""46abceflmnpqrstuvwzBCDMNRW"",
              )
  
-",,
+",Khong_chac,cùng loại lỗi nhưng khác hàm TagReference.create trong mô tả,Claude (AI)
 85,P007645,CVE-2026-69147,CWE-400 | CWE-770,medium,Worker._reserve_mm_ipc_gpu_memory,vllm/v1/worker/gpu_worker.py,https://github.com/vllm-project/vllm/commit/ba22152096b2484faa3579624a253d54804d876d,https://osv.dev/vulnerability/CVE-2026-69147,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -27,5 +27,5 @@
@@ -1859,7 +1859,7 @@
 +            if self._uses_gpu_video_backend(mm_config)
              else 0
          )
-",,
+",Co,,Claude (AI)
 86,P008376,GHSA-fj52-5g4h-gmq8,CWE-613,low,update_users,src/pyload/webui/app/blueprints/json_blueprint.py,https://github.com/pyload/pyload/commit/e95804fb0d06cbb07d2ba380fc494d9ff89b68c1,https://osv.dev/vulnerability/GHSA-fj52-5g4h-gmq8,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -14,5 +14,8 @@
@@ -1904,7 +1904,7 @@
 +        if was_changed:
 +            clear_all_user_sessions(name)
  
-     return jsonify(True)",,
+     return jsonify(True)",Co,,Claude (AI)
 87,P008145,CVE-2026-88000,CWE-835,medium,ChatTable.delete_message_from_history,backend/open_webui/models/chats.py,https://github.com/open-webui/open-webui/commit/b933292d63d12be3fd1416fe55519ddc7aa336bc,https://osv.dev/vulnerability/CVE-2026-88000,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -33,6 +33,8 @@
@@ -1917,7 +1917,7 @@
 +            visited_ids.add(current_id)
              child_ids = messages.get(current_id, {}).get('childrenIds', [])
          history['currentId'] = current_id if current_id in messages else None
-",,
+",Co,,Claude (AI)
 88,P007114,CVE-2026-55227,CWE-203,medium,resolve_comment,weblate/trans/views/edit.py,https://github.com/weblateorg/weblate/commit/836bc082803d49d02f2831ec8339268eb66bcdae,https://osv.dev/vulnerability/CVE-2026-55227,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -4,5 +4,8 @@
@@ -1930,13 +1930,13 @@
 +    )
  
      if not request.user.has_perm(""comment.resolve"", comment_obj):
-",,
+",Co,,Claude (AI)
 89,P000550,CVE-2015-5964,,high,SessionStore.flush,django/contrib/sessions/backends/cached_db.py,https://github.com/django/django/commit/2f5485346ee6f84b4e52068c04e043092daf55f7,https://osv.dev/vulnerability/CVE-2015-5964,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -6,3 +6,3 @@
          self.clear()
          self.delete(self.session_key)
--        self.create()+        self._session_key = None",,
+-        self.create()+        self._session_key = None",Co,,Claude (AI)
 90,P004752,CVE-2026-105751,CWE-22,medium,_OdfBaseBackend.__init__,docling/backend/opendocument_backend.py,https://github.com/docling-project/docling/commit/6ee9965adfc364b3696a67c825ec2f0d9cee4311,https://osv.dev/vulnerability/CVE-2026-105751,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -19,3 +19,7 @@
@@ -1946,7 +1946,7 @@
 +        self._image_loader = ImageResourceLoader(
 +            enable_local_fetch=self.options.enable_local_fetch,
 +            enable_remote_fetch=self.options.enable_remote_fetch,
-+        )",,
++        )",Khong_chac,chỉ khởi tạo bộ nạp ảnh an toàn,Claude (AI)
 91,P005188,CVE-2026-115419,CWE-488,high,StrandsA2AExecutor._execute_streaming,strands-py/src/strands/multiagent/a2a/executor.py,https://github.com/strands-agents/harness-sdk/commit/398343faad0e485f2e441dab70355c9a52382537,https://osv.dev/vulnerability/CVE-2026-115419,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -32,7 +32,7 @@
@@ -1993,7 +1993,7 @@
 -                self._is_first_chunk = True+        if self._agent_factory is not None:
 +            await self._run_with_context_agent(context_id, content_blocks, invocation_state, updater, stream_state)
 +        else:
-+            await self._run_with_shared_agent(context_id, content_blocks, invocation_state, updater, stream_state)",,
++            await self._run_with_shared_agent(context_id, content_blocks, invocation_state, updater, stream_state)",Co,,Claude (AI)
 92,P007498,CVE-2026-61668,CWE-295,high,pilotWrapperScript,src/DIRAC/WorkloadManagementSystem/Utilities/PilotWrapper.py,https://github.com/diracgrid/dirac/commit/68029dfb5ddd8b1e4106851f8e37370aa80ac7ae,https://osv.dev/vulnerability/CVE-2026-61668,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -142,5 +142,12 @@
@@ -2010,7 +2010,7 @@
 +                context.load_verify_locations(capath=cert_dir)
          remoteFile = url_library_urlopen(os.path.join(loc, fileName),
                                           timeout=10,
-",,
+",Co,,Claude (AI)
 93,P001611,CVE-2021-38598,CWE-863,critical,ebtables,neutron/plugins/ml2/drivers/linuxbridge/agent/arp_protect.py,https://github.com/openstack/neutron/commit/0a931391d8990f3e654b4bfda24ae4119c609bbf,https://osv.dev/vulnerability/CVE-2021-38598,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -1,5 +1,5 @@
@@ -2020,7 +2020,7 @@
 +    retry=tenacity.retry_if_exception(lambda e: e.returncode in [255, 4]),
      reraise=True
  )
-",,
+",Co,,Claude (AI)
 94,P007183,CVE-2026-55485,CWE-200 | CWE-269 | CWE-863,high,PiccoloCRUD.pydantic_model_filters,piccolo_api/crud/endpoints.py,https://github.com/piccolo-orm/piccolo_api/commit/520ec2567ae1d2cc417c8c0d1ad0ddc05549a8a4,https://osv.dev/vulnerability/CVE-2026-55485,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -25,9 +25,14 @@
@@ -2039,7 +2039,7 @@
 +            ),
              all_optional=True,
              model_name=model_name,
-",,
+",Co,,Claude (AI)
 95,P008440,GHSA-vhmj-5q9r-mm9g,CWE-924,medium,RADIUSServer.request,edumfa/lib/radiusserver.py,https://github.com/edumfa/edumfa/commit/ad9d18be31e8a6f536c646dc037d945de33fac60,https://osv.dev/vulnerability/GHSA-vhmj-5q9r-mm9g,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -11,4 +11,5 @@
@@ -2079,7 +2079,7 @@
 +                    return False
  
              if response.code == pyrad.packet.AccessAccept:
-",,
+",Co,,Claude (AI)
 96,P004240,CVE-2025-6176,CWE-400,high,HttpCompressionMiddleware._warn_unknown_encoding,scrapy/downloadermiddlewares/httpcompression.py,https://github.com/scrapy/scrapy/commit/14737e91edc513967f516fc839cc9c8a4f8d91da,https://osv.dev/vulnerability/CVE-2025-6176,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -8,5 +8,5 @@
@@ -2089,7 +2089,7 @@
 +            msg += "" You need to install brotli >= 1.2.0 to decode 'br'.""
          if b""zstd"" in encodings:
              msg += "" You need to install zstandard to decode 'zstd'.""
-",,
+",Khong,chỉ sửa nội dung cảnh báo,Claude (AI)
 97,P007420,CVE-2026-59951,CWE-400 | CWE-770 | CWE-772,high,Server.streamable_http_app,src/mcp/server/lowlevel/server.py,https://github.com/modelcontextprotocol/python-sdk/commit/d2290ca3434731b68ea3e2270bc06a6e6575931b,https://osv.dev/vulnerability/CVE-2026-59951,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -8,4 +8,6 @@
@@ -2106,7 +2106,7 @@
 +            max_sessions=max_sessions,
          )
          self._session_manager = session_manager
-",,
+",Khong_chac,chỉ truyền giới hạn phiên xuống session manager,Claude (AI)
 98,P002999,CVE-2024-21671,CWE-208,low,user_login,vantage6-server/vantage6/server/resource/common/auth_helper.py,https://github.com/vantage6/vantage6/commit/389f416c445da4f2438c72f34c3b1084485c4e30,https://osv.dev/vulnerability/CVE-2024-21671,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -23,31 +23,44 @@
@@ -2178,7 +2178,7 @@
 +    ))
 +    t1.start()
  
-     return {""msg"": failed_login_msg}, HTTPStatus.UNAUTHORIZED",,
+     return {""msg"": failed_login_msg}, HTTPStatus.UNAUTHORIZED",Co,,Claude (AI)
 99,P006975,CVE-2026-53878,CWE-144,medium,DomainNameValidator.__init__,django/core/validators.py,https://github.com/django/django/commit/3a720d0d8bf2529253b98968f10ca73daf6d693c,https://osv.dev/vulnerability/CVE-2026-53878,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -2,17 +2,17 @@
@@ -2212,7 +2212,7 @@
 +            r""\Z"",
 +        ]
 +        self.regex = _lazy_re_compile("""".join(regex_parts), re.IGNORECASE)
-         super().__init__(**kwargs)",,
+         super().__init__(**kwargs)",Co,,Claude (AI)
 100,P007850,CVE-2026-7723,CWE-287,high,PrefectEventsClient._reconnect,src/prefect/events/clients.py,https://github.com/prefecthq/prefect/commit/0d3ab3c2d3f9f98abfafdf7b9f6d4f8ed3925e40,https://osv.dev/vulnerability/CVE-2026-7723,"--- truoc_khi_va
 +++ sau_khi_va
 @@ -26,26 +26,29 @@
@@ -2266,4 +2266,4 @@
 +                raise Exception(msg) from e
  
          events_to_resend = self._unconfirmed_events
-",,
+",Khong,"phía client, chỉ để tương thích khi không cấu hình auth",Claude (AI)

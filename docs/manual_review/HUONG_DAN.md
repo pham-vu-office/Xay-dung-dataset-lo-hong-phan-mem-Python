@@ -1,5 +1,10 @@
 # Hướng dẫn kiểm tra thủ công
 
+> **Tình trạng (25/11/2026):** 100 dòng trong `sample.csv` đã được **AI (Claude)** rà soát, xem cột `nguoi_danh_gia`; **chưa có người xác nhận**.
+> Kết quả: 70 `Co`, 16 `Khong`, 14 `Khong_chac`. Bỏ qua `Khong_chac`: 70/86 = 81,4% ± 8,2%. Tính cả 14 dòng chưa chắc, tỉ lệ nằm giữa 70% và 84%.
+> AI đọc diff và mô tả lỗ hổng, không mở từng commit hay chạy code. Khi báo cáo phải ghi là "rà soát bằng AI", không ghi "kiểm tra thủ công".
+> Khi người kiểm tra lại một dòng, đổi `nguoi_danh_gia` thành tên mình.
+
 ## Mục đích
 
 Script tự động **giả định**: mọi hàm bị commit vá lỗi sửa đổi đều là "hàm có lỗ hổng". Giả định này không phải lúc nào cũng đúng. Một commit vá thường kèm thêm những thay đổi khác như đổi tên biến, thêm type hint hay sửa log.
@@ -67,12 +72,13 @@ Diff chỉ thêm type hint, không đổi hành vi. Commit vá có sửa hàm kh
 ```
 Lỗ hổng là đọc file qua `vertex_ai_credentials`. Diff này sửa cách nhận diện URL trong module `oobabooga`, khác chỗ. Ghi chú: "sửa chỗ khác, không phải vertex credentials".
 
-**Dòng 3 → `Khong_chac`.** *Twisted: HTTP/2 DoS (Ping, Reset, Settings Floods)*.
+**Dòng 3 → `Co`.** *Twisted: HTTP/2 DoS*, lỗi kiểm soát luồng.
 ```diff
-+                # Cancel the old channel's timeout.
-+                self._channel.setTimeout(None)
++                networkProducer.registerProducer(self._channel, True)
 ```
-Diff sửa timeout khi chuyển kênh sang HTTP/2, có thể liên quan đến DoS, nhưng từ diff không khẳng định được. Ghi chú: "liên quan HTTP/2 nhưng không rõ có phải phần chống flood".
+Diff đăng ký producer để transport tạo back pressure, đúng phần kiểm soát luồng. (Bản đầu của hướng dẫn ghi `Khong_chac` vì chỉ xem phần đầu diff.)
+
+**Dòng 30 → `Khong_chac`.** *Hydra: unsafe callable resolution*. Diff chỉ truyền `target_whitelist` cho hàm khác, bản thân hàm này không thể hiện lỗi.
 
 ## Cách làm cho nhanh và công bằng
 
