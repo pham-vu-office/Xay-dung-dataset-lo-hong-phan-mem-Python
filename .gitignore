@@ -29,6 +29,9 @@ data/functions.jsonl
 # Model chính codebert_vuln/model.safetensors được quản lý bằng Git LFS (.gitattributes).
 # Checkpoint tạm khi train thì không commit.
 checkpoints/
+# Model mới: kiểm tra kết quả rồi mới quyết định đưa lên (qua Git LFS)
+codeBERT/codebert_pairs/
+codeBERT/codebert_pairs_smoke/
 runs/
 wandb/
 *.ckpt
