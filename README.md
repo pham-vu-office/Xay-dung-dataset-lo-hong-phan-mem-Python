@@ -37,24 +37,20 @@ Nhóm xây dựng một bộ dữ liệu CVE của các thư viện Python, dùn
 │   ├── osv_pypi.jsonl          # Cùng nội dung, dạng JSON Lines
 │   ├── functions.csv           # Cặp hàm trước/sau khi vá (bước 2)
 │   ├── functions.jsonl         # Cùng nội dung, dạng JSON Lines
-│   ├── data.csv                # Bộ dữ liệu cũ (2.631 CVE), đang dùng để train
+│   ├── data.csv                # Bộ dữ liệu cũ (2.631 CVE)
 │   ├── codeblock/              # Đoạn code mẫu cho một số lỗ hổng
 │   └── raw/                    # Bản dump OSV tải về (không commit)
 ├── codeBERT/                   # ⭐ Phần chính: model + API + extension
-│   ├── trainCodeBERT.py        # Script train và predict
+│   ├── train_pairs.py          # Train mới: phân loại có lỗ hổng / đã vá
+│   ├── trainCodeBERT.py        # Train cũ: nhận diện từng lỗ hổng (API đang dùng)
 │   ├── app.py                  # FastAPI server (/health, /analyze)
 │   ├── requirements.txt
 │   ├── data.csv                # Bản sao data/data.csv dùng khi train
 │   ├── codebert_vuln/          # Model đã train (model.safetensors qua Git LFS)
 │   └── vscodebert/             # Extension VS Code (TypeScript)
 │       └── src/extension.ts
-├── Diagram.png                 # Sơ đồ pipeline
-├── fastAPI-project/            # (cũ) ví dụ FastAPI ban đầu, không còn dùng
-├── model/                      # (cũ) thử load CodeBERT, không còn dùng
-└── vscode-extension-phat-hien-lo-hong-phan-mem-python/   # (cũ) template extension, không còn dùng
+└── Diagram.png                 # Sơ đồ pipeline
 ```
-
-> Các thư mục đánh dấu **(cũ)** là bản thử nghiệm ban đầu. Code đang dùng nằm hết trong `codeBERT/`.
 
 ## 2. Bộ dữ liệu
 
@@ -152,11 +148,11 @@ Code tải về **chỉ được phân tích cú pháp, không bao giờ đượ
 
 ### 2.3. Bộ dữ liệu cuối: cặp hàm đã làm sạch (`data/dataset/`)
 
-Đây là **sản phẩm chính** của đồ án: **8.518 cặp hàm** từ **3.005 lỗ hổng**, chia theo lỗ hổng thành train/valid/test (80/10/10).
+Đây là **sản phẩm chính** của đồ án: **8.421 cặp hàm** từ **3.002 lỗ hổng**, chia theo lỗ hổng thành train/valid/test (80/10/10).
 
 | File | Nội dung |
 |---|---|
-| `train.jsonl.gz` / `valid.jsonl.gz` / `test.jsonl.gz` | 6.819 / 850 / 849 cặp, mỗi dòng có `code_before`, `code_after` và thông tin lỗ hổng |
+| `train.jsonl.gz` / `valid.jsonl.gz` / `test.jsonl.gz` | 6.739 / 844 / 838 cặp, mỗi dòng có `code_before`, `code_after` và thông tin lỗ hổng |
 | `index.csv` | Mọi cặp nhưng không có code, mở bằng Excel để lọc theo CWE, package, split |
 | `cleaning_report.json` | Số dòng còn lại sau từng bước làm sạch |
 
@@ -170,11 +166,13 @@ Các bước làm sạch, xem số liệu chi tiết trong [`docs/statistics.md`
 1. Chỉ giữ hàm có cả bản trước và sau khi vá (31.071 → 19.760)
 2. Bỏ commit sửa hơn 20 hàm, tức 5% commit lớn nhất, thường là refactor đi kèm bản vá (→ 12.171)
 3. Bỏ migrations, vendor, code sinh tự động (→ 12.154)
-4. Bỏ hàm ≤ 2 dòng (→ 11.944)
-5. Bỏ cặp trùng code trước khi vá, gộp ID liên quan vào `all_ids` (→ 9.050)
-6. Bỏ cặp mâu thuẫn nhãn: code "trước" của cặp này là code "sau" của cặp khác (→ **8.518**)
+4. Bỏ code test (→ 12.059)
+5. Bỏ hàm ≤ 2 dòng (→ 11.860)
+6. Bỏ cặp chỉ khác khoảng trắng (→ 11.847)
+7. Bỏ cặp trùng code trước khi vá, gộp ID liên quan vào `all_ids` (→ 8.954)
+8. Bỏ cặp mâu thuẫn nhãn: code "trước" của cặp này là code "sau" của cặp khác (→ **8.421**)
 
-Chia tập theo nhóm lỗ hổng (các lỗ hổng dùng chung commit vá thuộc cùng nhóm). Đã kiểm tra train và test **không trùng ID, commit hay đoạn code nào**.
+Chia tập theo nhóm: các lỗ hổng dùng chung commit vá, và các phiên bản của cùng một hàm, luôn nằm cùng tập. Đã kiểm tra ba tập không chung hàm nào (repo + file + tên), train và test không chung đoạn code nào. (Bản trước 25/11/2026 có 35 hàm nằm ở cả train lẫn test.)
 
 Đọc dữ liệu trong Python:
 ```python
@@ -198,7 +196,7 @@ python crawler/sample_review.py --score   # tính tỉ lệ nhãn đúng sau khi
 
 ### 2.5. Bộ dữ liệu cũ
 
-File: [`data/data.csv`](data/data.csv). Mã hoá UTF-8, phân cách bằng dấu phẩy. Model hiện tại được train từ file này.
+File: [`data/data.csv`](data/data.csv). Mã hoá UTF-8, phân cách bằng dấu phẩy. Model hiện tại **không** được train từ file này mà từ 5 lỗ hổng mẫu, trước khi file này được đưa lên.
 
 | Cột | Ý nghĩa | Ví dụ |
 |---|---|---|
@@ -276,7 +274,7 @@ Biến môi trường tuỳ chọn:
 1. Giữ server ở bước 4.1 đang chạy.
 2. Mở **riêng thư mục** `codeBERT/vscodebert` bằng VS Code, nhấn **F5**. Một cửa sổ *Extension Development Host* sẽ mở ra.
 3. Trong cửa sổ đó, tạo file `.py`, dán đoạn code ở trên rồi **Ctrl+S**.
-4. Dòng `def f` bị gạch chân; rê chuột vào để xem mô tả và điểm CVSS. Thanh trạng thái hiện *1 potential vulnerability*.
+4. Dòng `def f` bị gạch chân; rê chuột vào để xem mô tả và điểm CVSS. Thanh trạng thái hiện *2 potential vulnerabilities*: model hiện tại báo nhầm cả dòng `import heapq`.
 
 Lệnh trong Command Palette (Ctrl+Shift+P):
 - `Vulnerability Scanner: Scan Current File`
@@ -300,21 +298,37 @@ python trainCodeBERT.py predict --model codebert_vuln --file duong_dan/file.py
 
 ## 5. Train lại model
 
+### 5.1. Cách mới: phân loại có lỗ hổng / đã vá (`train_pairs.py`)
+
+Dùng `data/dataset/`. Cần GPU NVIDIA và **PyTorch bản CUDA** ([lệnh cài](https://pytorch.org/get-started/locally)). Script tự dừng nếu không thấy GPU.
+```bash
+cd codeBERT
+python train_pairs.py train --smoke                          # chạy thử vài chục mẫu, dùng được CPU
+python train_pairs.py train                                  # train thật
+python train_pairs.py train --batch-size 4 --grad-accum 4    # GPU 4 GB, hoặc khi báo out of memory
+python train_pairs.py predict --file duong_dan/file.py
+```
+| Tham số | Mặc định |
+|---|---|
+| `--epochs` | 5 (dừng sớm nếu valid không tốt lên sau 2 epoch) |
+| `--max-len` | 512 |
+| `--batch-size`, `--grad-accum` | 8, 2 |
+| `--lr` | 2e-5 |
+
+- Kết quả nằm trong `codebert_pairs/`: model, `train_config.json` (lịch sử từng epoch), `test_metrics.json`.
+- Chọn epoch theo ROC-AUC trên valid, chỉ đo test một lần. Đừng chỉ nhìn F1: luôn đoán "có lỗ hổng" đã được 0,667.
+- "Đúng theo cặp" là tỉ lệ bản có lỗ hổng được chấm cao hơn bản đã vá; đoán bừa được 0,5.
+- **Nên giữ 512 token.** Ở 256 token, 2.009/6.739 cặp train (30%) giống hệt nhau vì phần khác bị cắt; ở 512 còn 1.051 cặp (16%). Khi train các cặp này bị bỏ, khi đo thì giữ.
+- Mới chạy thử với vài chục mẫu trên CPU, **chưa train thật** nên chưa có kết quả. API và extension chưa dùng model này.
+
+### 5.2. Cách cũ: nhận diện từng lỗ hổng (`trainCodeBERT.py`)
+
+Model trong `codebert_vuln/` là theo cách này và **chỉ học 5 lỗ hổng mẫu**. API và extension đang dùng model này.
 ```bash
 cd codeBERT
 python trainCodeBERT.py train --csv data.csv --code-dir ../data/codeblock --out codebert_vuln
 ```
-| Tham số | Mặc định |
-|---|---|
-| `--epochs` | 30 |
-| `--batch-size` | 8 |
-| `--lr` | 3e-5 |
-
-Lưu ý:
-- Model trong repo hiện **mới học 5 lỗ hổng mẫu**, chưa train trên bộ 2.631 CVE.
-- Train toàn bộ dataset nên dùng GPU (Google Colab/Kaggle); CPU sẽ rất lâu.
-- Nhớ cập nhật `codeBERT/data.csv` cho giống `data/data.csv` trước khi train.
-- Tên file trong cột `CodeSnippet` phải trùng tên file thật trong `--code-dir`, nếu không script chỉ học chuỗi tên file.
+Không nên train cách này trên 2.631 dòng: mỗi dòng là một lớp, 1.057 dòng có code trống, không có nhãn an toàn và không có tập test. Lệnh trên **ghi đè** model đang dùng.
 
 ## 6. Quy trình làm việc với Git
 
@@ -330,11 +344,11 @@ Lưu ý:
 | Thu thập danh sách lỗ hổng | 🟢 Xong: `crawler/collect.py`, 7.182 lỗ hổng từ OSV |
 | Lấy code trước/sau commit vá | 🟢 Xong: `crawler/extract_functions.py` |
 | Gán CWE | 🟢 Có sẵn từ GHSA cho 90% lỗ hổng |
-| Làm sạch, chia train/valid/test | 🟢 Xong: `crawler/build_dataset.py`, 8.518 cặp hàm |
+| Làm sạch, chia train/valid/test | 🟢 Xong: `crawler/build_dataset.py`, 8.421 cặp hàm |
 | Rà soát nhãn 100 mẫu | 🟡 AI đã rà soát: 70 đúng, 16 sai, 14 chưa chắc; chờ người xác nhận |
 | Thống kê bộ dữ liệu | 🟢 Xong: `crawler/stats.py`, 6 biểu đồ |
 | So sánh với Bandit/Semgrep | 🔴 Chưa làm |
-| Model CodeBERT + script train | 🟡 Cần đổi sang phân loại có lỗ hổng/đã vá và train lại trên `data/dataset/` |
+| Model CodeBERT + script train | 🟡 Đã có `train_pairs.py`, chưa train thật trên `data/dataset/` |
 | FastAPI | 🟢 Xong |
 | Extension VS Code | 🟢 Xong |
 
