@@ -1,0 +1,24 @@
+{
+  "input_rows": 31071,
+  "after_keep_modified": 19760,
+  "after_drop_commits_over_20_funcs": 12171,
+  "after_drop_non_handwritten_files": 12154,
+  "after_drop_tiny_functions": 11944,
+  "after_dedupe": 9050,
+  "after_drop_label_conflicts": 8518,
+  "max_funcs_per_commit": 20,
+  "seed": 42,
+  "groups": 2704,
+  "pairs": 8518,
+  "vulnerabilities": 3005,
+  "split_pairs": {
+    "train": 6819,
+    "test": 849,
+    "valid": 850
+  },
+  "split_vulnerabilities": {
+    "train": 2366,
+    "test": 324,
+    "valid": 315
+  }
+}
