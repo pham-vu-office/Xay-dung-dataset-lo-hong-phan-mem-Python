@@ -143,7 +143,9 @@ def main():
              ("Chỉ giữ hàm có cả trước/sau", report["after_keep_modified"]),
              (f"Bỏ commit > {report['max_funcs_per_commit']} hàm", report[f"after_drop_commits_over_{report['max_funcs_per_commit']}_funcs"]),
              ("Bỏ migrations/vendor/sinh tự động", report["after_drop_non_handwritten_files"]),
+             ("Bỏ code test", report["after_drop_test_code"]),
              ("Bỏ hàm ≤ 2 dòng", report["after_drop_tiny_functions"]),
+             ("Bỏ cặp chỉ khác khoảng trắng", report["after_drop_whitespace_only"]),
              ("Bỏ cặp trùng", report["after_dedupe"]),
              ("Bỏ cặp mâu thuẫn nhãn", report["after_drop_label_conflicts"])]
     figs.append(hbar([s for s, _ in steps], [n for _, n in steps],

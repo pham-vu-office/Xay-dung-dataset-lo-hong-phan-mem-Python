@@ -14,13 +14,16 @@ Các luật làm sạch (theo thứ tự):
   2. Bỏ commit sửa quá nhiều hàm (mặc định > 20, tức 5% commit lớn nhất). Các commit này
      thường là refactor hoặc đổi phiên bản kèm bản vá, phần lớn hàm không liên quan lỗ hổng.
   3. Bỏ file không phải code viết tay: migrations, third_party/vendor, code sinh tự động.
-  4. Bỏ hàm quá ngắn (code trước khi vá <= 2 dòng).
-  5. Bỏ cặp trùng: cùng code trước khi vá (một bản vá dùng cho nhiều CVE/package).
+  4. Bỏ code test (tests.py, thư mục testsuite, e2e, lớp TestCase...): đây không phải code có lỗ hổng.
+  5. Bỏ hàm quá ngắn (code trước khi vá <= 2 dòng).
+  6. Bỏ cặp chỉ khác khoảng trắng.
+  7. Bỏ cặp trùng: cùng code trước khi vá (một bản vá dùng cho nhiều CVE/package).
      Giữ một dòng và ghi mọi ID liên quan vào cột `all_ids`.
-  6. Bỏ cặp mâu thuẫn nhãn: code trước khi vá của cặp này lại là code sau khi vá của cặp khác.
+  8. Bỏ cặp mâu thuẫn nhãn: code trước khi vá của cặp này lại là code sau khi vá của cặp khác.
 
 Chia tập theo LỖ HỔNG, không theo hàm: mọi hàm của cùng một lỗ hổng (và các lỗ hổng dùng
-chung commit vá) nằm cùng một tập, để model không "thấy trước" bản vá trong tập test.
+chung commit vá) nằm cùng một tập. Các phiên bản của cùng một hàm (repo + file + tên) cũng nằm
+cùng một tập, để model không "thấy trước" bản vá trong tập test.
 
 Ví dụ:
     python crawler/build_dataset.py
@@ -29,6 +32,7 @@ Ví dụ:
 import argparse
 import csv
 import gzip
+import hashlib
 import json
 import os
 import random
@@ -41,6 +45,10 @@ DEFAULT_IN = os.path.join(ROOT, "data", "functions.jsonl")
 DEFAULT_OUT = os.path.join(ROOT, "data", "dataset")
 NON_HANDWRITTEN_RE = re.compile(r"(^|/)(migrations|third_party|thirdparty|vendor|_vendor|vendored|generated)/|_pb2(_grpc)?\.py$", re.I)
 
+TEST_DIR_RE = re.compile(r"^tests?([_-]|$)|[_-]tests?$|tests$|^testsuites?$|(^|_)testing$|^selftest$|^e2e$|^ropetest$", re.I)
+TEST_FILE_RE = re.compile(r"^(tests?|lftest|conftest|testing_utils|test_.*|.*_tests?)\.py$", re.I)
+TEST_FUNC_RE = re.compile(r"(^|\.)Test\w*\.(test|setUp|tearDown)|TestCase\.")
+
 INDEX_COLUMNS = [
     "split", "pair_id", "ID", "all_ids", "package", "cwe", "score", "severity",
     "repo", "commit", "file", "function", "lines_before", "lines_after",
@@ -50,6 +58,22 @@ INDEX_COLUMNS = [
 def load(path):
     with open(path, encoding="utf-8") as f:
         return [json.loads(l) for l in f if l.strip()]
+
+
+def is_test(row):
+    *dirs, name = row["file"].split("/")
+    return bool(any(TEST_DIR_RE.search(d) for d in dirs) or TEST_FILE_RE.match(name)
+                or TEST_FUNC_RE.search(row["function"]))
+
+
+def squash(code):
+    return " ".join(code.split())
+
+
+def pair_id(row):
+    """ID ổn định: không đổi khi bộ lọc thêm hoặc bớt cặp khác."""
+    key = "\0".join((row["repo"], row["commit"], row["file"], row["function"], row["code_before"]))
+    return "P" + hashlib.sha1(key.encode("utf-8")).hexdigest()[:12]
 
 
 def clean(rows, max_funcs):
@@ -65,12 +89,18 @@ def clean(rows, max_funcs):
     rows = [r for r in rows if not NON_HANDWRITTEN_RE.search(r["file"])]
     report["after_drop_non_handwritten_files"] = len(rows)
 
+    rows = [r for r in rows if not is_test(r)]
+    report["after_drop_test_code"] = len(rows)
+
     rows = [r for r in rows if r["lines_before"] > 2]
     report["after_drop_tiny_functions"] = len(rows)
 
+    rows = [r for r in rows if squash(r["code_before"]) != squash(r["code_after"])]
+    report["after_drop_whitespace_only"] = len(rows)
+
     by_before, ids_for = {}, defaultdict(list)
     for r in rows:
-        key = r["code_before"]
+        key = squash(r["code_before"])
         if r["ID"] not in ids_for[key]:
             ids_for[key].append(r["ID"])
         by_before.setdefault(key, r)
@@ -81,14 +111,14 @@ def clean(rows, max_funcs):
         rows.append(r)
     report["after_dedupe"] = len(rows)
 
-    afters = {r["code_after"] for r in rows}
-    rows = [r for r in rows if r["code_before"] not in afters]
+    afters = {squash(r["code_after"]) for r in rows}
+    rows = [r for r in rows if squash(r["code_before"]) not in afters]
     report["after_drop_label_conflicts"] = len(rows)
     return rows, report
 
 
 def split_groups(rows, seed, ratios=(0.8, 0.1, 0.1)):
-    """Gom lỗ hổng thành nhóm (union-find theo ID và commit dùng chung), rồi chia nhóm."""
+    """Gom lỗ hổng thành nhóm (union-find theo ID, commit, hàm và code sau khi vá), rồi chia nhóm."""
     parent = {}
 
     def find(x):
@@ -102,6 +132,9 @@ def split_groups(rows, seed, ratios=(0.8, 0.1, 0.1)):
         anchor = f"commit:{r['repo']}/{r['commit']}"
         for vid in r["all_ids"]:
             parent[find(f"id:{vid}")] = find(anchor)
+        parent[find(f"fn:{r['repo'].lower()}/{r['file']}/{r['function']}")] = find(anchor)
+        # code sau khi vá giống nhau (fork, backport) cũng phải cùng tập
+        parent[find(f"after:{squash(r['code_after'])}")] = find(anchor)
 
     groups = defaultdict(list)
     for i, r in enumerate(rows):
@@ -136,9 +169,9 @@ def main():
     with open(os.path.join(args.out_dir, "index.csv"), "w", encoding="utf-8-sig", newline="") as fi:
         w = csv.DictWriter(fi, fieldnames=INDEX_COLUMNS)
         w.writeheader()
-        for n, (r, s) in enumerate(zip(rows, splits)):
+        for r, s in zip(rows, splits):
             out = {
-                "pair_id": f"P{n:06d}",
+                "pair_id": pair_id(r),
                 "ID": r["ID"], "all_ids": r["all_ids"], "package": r["package"], "cwe": r["cwe"],
                 "score": r["score"], "severity": r["severity"], "repo": r["repo"], "commit": r["commit"],
                 "file": r["file"], "function": r["function"],

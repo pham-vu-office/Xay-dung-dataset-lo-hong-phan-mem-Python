@@ -3,22 +3,24 @@
   "after_keep_modified": 19760,
   "after_drop_commits_over_20_funcs": 12171,
   "after_drop_non_handwritten_files": 12154,
-  "after_drop_tiny_functions": 11944,
-  "after_dedupe": 9050,
-  "after_drop_label_conflicts": 8518,
+  "after_drop_test_code": 12059,
+  "after_drop_tiny_functions": 11860,
+  "after_drop_whitespace_only": 11847,
+  "after_dedupe": 8954,
+  "after_drop_label_conflicts": 8421,
   "max_funcs_per_commit": 20,
   "seed": 42,
-  "groups": 2704,
-  "pairs": 8518,
-  "vulnerabilities": 3005,
+  "groups": 2429,
+  "pairs": 8421,
+  "vulnerabilities": 3002,
   "split_pairs": {
-    "train": 6819,
-    "test": 849,
-    "valid": 850
+    "train": 6739,
+    "test": 838,
+    "valid": 844
   },
   "split_vulnerabilities": {
-    "train": 2366,
-    "test": 324,
-    "valid": 315
+    "train": 2415,
+    "test": 299,
+    "valid": 288
   }
 }

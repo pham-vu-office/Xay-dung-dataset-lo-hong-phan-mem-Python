@@ -2,6 +2,7 @@
 
 > **Tình trạng (25/11/2026):** 100 dòng trong `sample.csv` đã được **AI (Claude)** rà soát, xem cột `nguoi_danh_gia`; **chưa có người xác nhận**.
 > Kết quả: 70 `Co`, 16 `Khong`, 14 `Khong_chac`. Bỏ qua `Khong_chac`: 70/86 = 81,4% ± 8,2%. Tính cả 14 dòng chưa chắc, tỉ lệ nằm giữa 70% và 84%.
+> Mẫu được lấy từ bộ 8.518 cặp. Sau khi lọc lại còn 8.421 cặp, dòng 50 và 75 (đều `Khong`) đã bị loại. Với 98 dòng còn lại: 70 `Co`, 14 `Khong`, 14 `Khong_chac`, tức 70/84 = 83,3%.
 > AI đọc diff và mô tả lỗ hổng, không mở từng commit hay chạy code. Khi báo cáo phải ghi là "rà soát bằng AI", không ghi "kiểm tra thủ công".
 > Khi người kiểm tra lại một dòng, đổi `nguoi_danh_gia` thành tên mình.
 
