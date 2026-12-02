@@ -37,18 +37,15 @@ Nhóm xây dựng một bộ dữ liệu CVE của các thư viện Python, dùn
 │   ├── osv_pypi.jsonl          # Cùng nội dung, dạng JSON Lines
 │   ├── functions.csv           # Cặp hàm trước/sau khi vá (bước 2)
 │   ├── functions.jsonl         # Cùng nội dung, dạng JSON Lines
-│   ├── data.csv                # Bộ dữ liệu cũ (2.631 CVE)
-│   ├── codeblock/              # Đoạn code mẫu cho một số lỗ hổng
 │   └── raw/                    # Bản dump OSV tải về (không commit)
-├── codeBERT/                   # ⭐ Phần chính: model + API + extension
-│   ├── train_pairs.py          # Train mới: phân loại có lỗ hổng / đã vá
-│   ├── trainCodeBERT.py        # Train cũ: nhận diện từng lỗ hổng (API đang dùng)
-│   ├── app.py                  # FastAPI server (/health, /analyze)
-│   ├── requirements.txt
-│   ├── data.csv                # Bản sao data/data.csv dùng khi train
-│   ├── codebert_vuln/          # Model đã train (model.safetensors qua Git LFS)
-│   └── vscodebert/             # Extension VS Code (TypeScript)
-│       └── src/extension.ts
+├── train_pairs.py              # ⭐ Train mới: phân loại có lỗ hổng / đã vá
+├── trainCodeBERT.py            # Train cũ: nhận diện từng lỗ hổng (API đang dùng)
+├── app.py                      # FastAPI server (/health, /analyze)
+├── requirements.txt
+├── data.csv                    # Bộ dữ liệu cũ (2.631 CVE), dùng cho trainCodeBERT.py
+├── codebert_vuln/              # Model đã train (model.safetensors qua Git LFS)
+├── vscodebert/                 # Extension VS Code (TypeScript)
+│   └── src/extension.ts
 └── Diagram.png                 # Sơ đồ pipeline
 ```
 
@@ -196,7 +193,7 @@ python crawler/sample_review.py --score   # tính tỉ lệ nhãn đúng sau khi
 
 ### 2.5. Bộ dữ liệu cũ
 
-File: [`data/data.csv`](data/data.csv). Mã hoá UTF-8, phân cách bằng dấu phẩy. Model hiện tại **không** được train từ file này mà từ 5 lỗ hổng mẫu, trước khi file này được đưa lên.
+File: [`data.csv`](data.csv) (thư mục gốc). Mã hoá UTF-8, phân cách bằng dấu phẩy. Model `codebert_vuln/` hiện tại được train từ file này bằng `trainCodeBERT.py` (2.624 lỗ hổng có trong `records.json`).
 
 | Cột | Ý nghĩa | Ví dụ |
 |---|---|---|
@@ -204,7 +201,7 @@ File: [`data/data.csv`](data/data.csv). Mã hoá UTF-8, phân cách bằng dấu
 | `Title` | Tên package và tóm tắt lỗ hổng | `Pillow: Memory DoS in TIFF and EXIF IFD parsing…` |
 | `Score` | Điểm CVSS và mức độ | `8.7 High` |
 | `Description` | Mô tả chi tiết | `Pillow is a Python imaging library…` |
-| `CodeSnippet` | Hàm/biến liên quan, hoặc tên file trong `data/codeblock/` | `ImageFileDirectory_v2.load()` |
+| `CodeSnippet` | Hàm/biến liên quan | `ImageFileDirectory_v2.load()` |
 
 **Thống kê hiện tại:**
 - 2.631 CVE (không trùng), thuộc 436 thư viện/dự án, công bố từ 2002 đến 2026 (49% trong năm 2026).
@@ -225,11 +222,10 @@ git lfs install
 git clone https://github.com/pham-vu-office/Xay-dung-dataset-lo-hong-phan-mem-Python.git
 cd Xay-dung-dataset-lo-hong-phan-mem-Python
 ```
-Nếu đã clone mà chưa có LFS: chạy `git lfs pull`. Kiểm tra `codeBERT/codebert_vuln/model.safetensors` phải nặng khoảng 498 MB, không phải file text vài dòng.
+Nếu đã clone mà chưa có LFS: chạy `git lfs pull`. Kiểm tra `codebert_vuln/model.safetensors` phải nặng khoảng 498 MB, không phải file text vài dòng.
 
 ### 3.2. Môi trường Python
 ```bash
-cd codeBERT
 python -m venv .venv
 # Windows:  .venv\Scripts\activate
 # macOS/Linux: source .venv/bin/activate
@@ -240,14 +236,14 @@ Máy không có GPU có thể cài bản torch nhẹ hơn:
 
 ### 3.3. Extension VS Code
 ```bash
-cd codeBERT/vscodebert
+cd vscodebert
 npm install
 ```
 
 ## 4. Chạy và kiểm thử
 
 ### 4.1. Chạy API
-Trong thư mục `codeBERT/` (đã kích hoạt venv):
+Trong thư mục gốc của repo (đã kích hoạt venv):
 ```bash
 uvicorn app:app --host 127.0.0.1 --port 8000
 ```
@@ -272,7 +268,7 @@ Biến môi trường tuỳ chọn:
 
 ### 4.2. Chạy extension
 1. Giữ server ở bước 4.1 đang chạy.
-2. Mở **riêng thư mục** `codeBERT/vscodebert` bằng VS Code, nhấn **F5**. Một cửa sổ *Extension Development Host* sẽ mở ra.
+2. Mở **riêng thư mục** `vscodebert` bằng VS Code, nhấn **F5**. Một cửa sổ *Extension Development Host* sẽ mở ra.
 3. Trong cửa sổ đó, tạo file `.py`, dán đoạn code ở trên rồi **Ctrl+S**.
 4. Dòng `def f` bị gạch chân; rê chuột vào để xem mô tả và điểm CVSS. Thanh trạng thái hiện *2 potential vulnerabilities*: model hiện tại báo nhầm cả dòng `import heapq`.
 
@@ -302,7 +298,6 @@ python trainCodeBERT.py predict --model codebert_vuln --file duong_dan/file.py
 
 Dùng `data/dataset/`. Cần GPU NVIDIA và **PyTorch bản CUDA** ([lệnh cài](https://pytorch.org/get-started/locally)). Script tự dừng nếu không thấy GPU.
 ```bash
-cd codeBERT
 python train_pairs.py train --smoke                          # chạy thử vài chục mẫu, dùng được CPU
 python train_pairs.py train                                  # train thật
 python train_pairs.py train --batch-size 4 --grad-accum 4    # GPU 4 GB, hoặc khi báo out of memory
@@ -323,12 +318,11 @@ python train_pairs.py predict --file duong_dan/file.py
 
 ### 5.2. Cách cũ: nhận diện từng lỗ hổng (`trainCodeBERT.py`)
 
-Model trong `codebert_vuln/` là theo cách này và **chỉ học 5 lỗ hổng mẫu**. API và extension đang dùng model này.
+Model trong `codebert_vuln/` là theo cách này, train trên `data.csv` (2.624 lỗ hổng). API và extension đang dùng model này.
 ```bash
-cd codeBERT
-python trainCodeBERT.py train --csv data.csv --code-dir ../data/codeblock --out codebert_vuln
+python trainCodeBERT.py train --csv data.csv --out codebert_vuln
 ```
-Không nên train cách này trên 2.631 dòng: mỗi dòng là một lớp, 1.057 dòng có code trống, không có nhãn an toàn và không có tập test. Lệnh trên **ghi đè** model đang dùng.
+Lưu ý hạn chế của cách này: mỗi dòng là một lớp, 1.057 dòng có code trống, không có nhãn an toàn và không có tập test. Lệnh trên **ghi đè** model đang dùng.
 
 ## 6. Quy trình làm việc với Git
 
