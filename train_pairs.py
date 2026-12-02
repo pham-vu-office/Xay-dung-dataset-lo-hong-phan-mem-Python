@@ -33,7 +33,7 @@ from torch.utils.data import DataLoader
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(os.path.dirname(HERE), "data", "dataset")
+DATA = os.path.join(HERE, "data", "dataset")
 OUT = os.path.join(HERE, "codebert_pairs")
 BASE_MODEL = "microsoft/codebert-base"
 

@@ -30,8 +30,8 @@ data/functions.jsonl
 # Checkpoint tạm khi train thì không commit.
 checkpoints/
 # Model mới: kiểm tra kết quả rồi mới quyết định đưa lên (qua Git LFS)
-codeBERT/codebert_pairs/
-codeBERT/codebert_pairs_smoke/
+codebert_pairs/
+codebert_pairs_smoke/
 runs/
 wandb/
 *.ckpt
