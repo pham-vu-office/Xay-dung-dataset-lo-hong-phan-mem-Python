@@ -1,0 +1,22 @@
+{
+  "split": "test",
+  "pairs": 838,
+  "samples": 1676,
+  "seconds": 191.9,
+  "threshold": 0.6,
+  "n": 1676,
+  "accuracy": 0.5011933174224343,
+  "precision": 0.5138888888888888,
+  "recall": 0.0441527446300716,
+  "f1": 0.08131868131868132,
+  "roc_auc": 0.5166829478073148,
+  "pair_accuracy": 0.5614558472553699,
+  "tp": 37,
+  "fp": 35,
+  "fn": 801,
+  "tn": 803,
+  "flag_rate_before": 0.0441527446300716,
+  "flag_rate_after": 0.041766109785202864,
+  "pairs_whose_cve_in_training_list": 246,
+  "top1_cve_correct_on_before": 28
+}

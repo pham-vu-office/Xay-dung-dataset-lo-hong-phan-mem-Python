@@ -1,0 +1,133 @@
+{
+  "split": "test",
+  "pairs": 838,
+  "parse_errors": 0,
+  "min_low": {
+    "flag_before": 90,
+    "flag_after": 85,
+    "recall": 0.10739856801909307,
+    "precision": 0.5142857142857142,
+    "f1": 0.17769002961500494,
+    "warning_disappears_after_fix": 9
+  },
+  "min_medium": {
+    "flag_before": 34,
+    "flag_after": 29,
+    "recall": 0.0405727923627685,
+    "precision": 0.5396825396825397,
+    "f1": 0.07547169811320756,
+    "warning_disappears_after_fix": 6
+  },
+  "min_high": {
+    "flag_before": 16,
+    "flag_after": 12,
+    "recall": 0.01909307875894988,
+    "precision": 0.5714285714285714,
+    "f1": 0.03695150115473442,
+    "warning_disappears_after_fix": 5
+  },
+  "top_tests_on_before": [
+    [
+      "B101 assert_used",
+      61
+    ],
+    [
+      "B113 request_without_timeout",
+      9
+    ],
+    [
+      "B110 try_except_pass",
+      9
+    ],
+    [
+      "B701 jinja2_autoescape_false",
+      7
+    ],
+    [
+      "B105 hardcoded_password_string",
+      6
+    ],
+    [
+      "B324 hashlib",
+      6
+    ],
+    [
+      "B307 blacklist",
+      5
+    ],
+    [
+      "B501 request_with_no_cert_validation",
+      5
+    ],
+    [
+      "B413 blacklist",
+      3
+    ],
+    [
+      "B301 blacklist",
+      3
+    ]
+  ],
+  "medium_fixed_by_cwe_top": [
+    [
+      "CWE-79",
+      74,
+      0
+    ],
+    [
+      "CWE-22",
+      58,
+      0
+    ],
+    [
+      "CWE-400",
+      54,
+      0
+    ],
+    [
+      "CWE-200",
+      49,
+      0
+    ],
+    [
+      "CWE-770",
+      47,
+      0
+    ],
+    [
+      "CWE-20",
+      42,
+      0
+    ],
+    [
+      "CWE-918",
+      42,
+      0
+    ],
+    [
+      "(không có)",
+      38,
+      0
+    ],
+    [
+      "CWE-306",
+      37,
+      0
+    ],
+    [
+      "CWE-74",
+      34,
+      0
+    ],
+    [
+      "CWE-863",
+      31,
+      0
+    ],
+    [
+      "CWE-89",
+      28,
+      1
+    ]
+  ]
+}
