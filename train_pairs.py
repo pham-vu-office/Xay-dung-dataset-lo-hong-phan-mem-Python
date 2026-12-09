@@ -16,6 +16,7 @@ Train thật (cần GPU NVIDIA và PyTorch bản CUDA):
 
 Quy tắc: chọn epoch theo ROC-AUC trên valid; tập test chỉ được dùng một lần ở cuối.
 Không dùng F1 để chọn, vì luôn đoán "có lỗ hổng" đã được F1 = 0,667.
+"Đúng theo cặp" phải so với mốc chỉ dùng độ dài (khoảng 0,76 trên test), không phải 0,5.
 
 Cần: torch, transformers
 """
@@ -229,17 +230,34 @@ def load_model(path, device):
     return AutoModelForSequenceClassification.from_pretrained(path).to(device).eval(), AutoTokenizer.from_pretrained(path), cfg
 
 
+def length_baseline(pairs):
+    """Mốc chỉ dùng độ dài: hàm ngắn hơn = có lỗ hổng. Bản vá thường thêm code, nên mốc này
+    'đúng theo cặp' rất cao (khoảng 0,76 trên test) dù không hiểu gì về lỗ hổng."""
+    scores, labels, ids = [], [], []
+    for i, p in enumerate(pairs):
+        for code, y in ((p["code_before"], 1), (p["code_after"], 0)):
+            scores.append(-len(code))
+            labels.append(y)
+            ids.append(i)
+    return metrics(scores, labels, ids, threshold=float("-inf"))
+
+
 def run_test(args, device, limit=None):
     model, tok, cfg = load_model(args.out, device)
-    te, same = make_samples(load_pairs("test", args.data_dir, limit), tok, cfg["max_len"], False)
+    pairs = load_pairs("test", args.data_dir, limit)
+    te, same = make_samples(pairs, tok, cfg["max_len"], False)
     m = evaluate(model, te, args, device, tok.pad_token_id)
+    base = length_baseline(pairs)
     print(f"\n=== TẬP TEST ({len(te)} mẫu, {same} cặp giống nhau sau khi cắt) ===")
     show("CodeBERT", m)
-    print("Mốc so sánh: luôn đoán có lỗ hổng -> acc 0.500 · P 0.500 · R 1.000 · F1 0.667 · AUC 0.500 · đúng theo cặp 0.500")
+    print(f"Mốc so sánh: luôn đoán có lỗ hổng -> F1 0.667 · AUC 0.500")
+    print(f"             chỉ dựa vào độ dài   -> AUC {base['roc_auc']:.3f} · đúng theo cặp {base['pair_accuracy']:.3f}")
+    print("[i] 'Đúng theo cặp' phải so với mốc độ dài, không phải 0,5: bản vá thường làm hàm dài ra.")
     if cfg.get("smoke"):
         print("[!] Đây là lần CHẠY THỬ trên vài chục mẫu, không dùng số này để báo cáo.")
     with open(os.path.join(args.out, "test_metrics.json"), "w", encoding="utf-8") as f:
-        json.dump({**m, "identical_after_truncation": same, "smoke": bool(cfg.get("smoke"))}, f, indent=2)
+        json.dump({**m, "identical_after_truncation": same, "smoke": bool(cfg.get("smoke")),
+                   "length_baseline": {k: base[k] for k in ("roc_auc", "pair_accuracy")}}, f, indent=2)
 
 
 def test(args):
