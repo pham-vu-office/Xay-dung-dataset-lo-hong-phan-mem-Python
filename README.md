@@ -323,7 +323,11 @@ Lưu ý:
 - Model `*.safetensors` được quản lý bằng **Git LFS** (xem [`.gitattributes`](.gitattributes)). Đừng commit model qua git thường.
 - Sau khi pull code mới của extension, chạy lại `npm install` nếu `package.json` thay đổi.
 
-## 7. Tiến độ
+## 7. Chạy code
+Chạy server: ``$env:MODEL_DIR="codebert_vuln"; uvicorn app:app --host 127.0.0.1 --port 8000``
+Chạy extension: ``vulScanner.``
+
+## 8. Tiến độ
 
 | Hạng mục | Trạng thái |
 |---|---|
