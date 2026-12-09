@@ -3,8 +3,8 @@ import * as vscode from "vscode";
 interface Finding {
   id: string;
   title: string;
-  score: number;
-  severity: "critical" | "high" | "medium" | "low" | "none";
+  score: number | null; // CVSS; null with the pairs model, which does not predict it
+  severity: "critical" | "high" | "medium" | "low" | "none" | "unknown";
   description: string;
   confidence: number;
   start_line: number;
@@ -33,6 +33,7 @@ function toSeverity(s: Finding["severity"]): vscode.DiagnosticSeverity {
     case "high":
       return vscode.DiagnosticSeverity.Error;
     case "medium":
+    case "unknown":
       return vscode.DiagnosticSeverity.Warning;
     default:
       return vscode.DiagnosticSeverity.Information;
@@ -52,7 +53,11 @@ function toDiagnostic(doc: vscode.TextDocument, f: Finding): vscode.Diagnostic {
   const where = f.symbol ? ` in ${f.symbol}()` : endLine > startLine ? ` (lines ${startLine + 1}-${endLine + 1})` : "";
   const d = new vscode.Diagnostic(
     range,
-    `${f.title}${where}\nScore ${f.score.toFixed(1)} (${f.severity}), \n${f.description}`,
+    `${f.title}${where}\n` +
+      (f.score === null || f.score === undefined
+        ? `Confidence ${(f.confidence * 100).toFixed(0)}%`
+        : `Score ${f.score.toFixed(1)} (${f.severity})`) +
+      `, \n${f.description}`,
     toSeverity(f.severity)
   );
   d.source = "ID";
