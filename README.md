@@ -35,6 +35,8 @@ Nhóm xây dựng bộ dữ liệu gồm **2.631 CVE liên quan đến Python**,
 
 ### 2.1. `data.csv`
 
+Các CVE được tìm trên OpenCVE với từ khóa `python`. Cột `CodeSnippet` được trích từ tiêu đề và mô tả bằng mô hình ngôn ngữ Claude. Cả 1.574 tên trích ra đều có trong tiêu đề hoặc mô tả của chính CVE đó.
+
 | Cột | Ý nghĩa | Ví dụ |
 |---|---|---|
 | `ID` | Mã CVE | `CVE-2024-4030` |
@@ -108,7 +110,7 @@ python trainCodeBERT.py predict --model codebert_vuln --code "def f(p): return y
 python trainCodeBERT.py train --csv data.csv --out codebert_vuln
 ```
 
-Mặc định 30 epoch, batch 8, learning rate 3e-5. Nên dùng máy có GPU.
+Mặc định 30 epoch, batch 8, learning rate 3e-5. Mô hình trong repo được train 30 epoch trên GPU (CUDA).
 
 ## 5. Đánh giá
 
@@ -138,6 +140,7 @@ So với cách chỉ so khớp tên, ở ngưỡng mặc định 0,6:
 
 - Mô hình nhận ra code **giống** một CVE đã biết, chưa phân biệt được bản có lỗ hổng với bản đã vá. Cảnh báo là gợi ý để tra cứu, không phải kết luận.
 - Mô hình học từ tên hàm chứ không phải cả đoạn code, nên kết quả trên hàm thật thấp hơn nhiều so với trên tên đã học.
+- Điểm CVSS mô hình ước lượng lệch trung bình 0,35 điểm với lỗ hổng đã học. Với lỗ hổng chưa học, kết quả không tốt hơn việc luôn lấy điểm trung bình (lệch 1,63 so với 1,46 điểm).
 - Những tên xuất hiện ở nhiều CVE như `eval()` (42 CVE) bị chia nhỏ xác suất nên thường không đạt ngưỡng 0,6.
 - Extension không kiểm tra phiên bản thư viện đang cài.
 

@@ -1,0 +1,1050 @@
+{
+  "data": {
+    "records": 2624,
+    "records_with_code": 1568,
+    "unique_code": 1278,
+    "training_texts": 11684
+  },
+  "seen_names": {
+    "n": 1568,
+    "top1": 0.9776785714285714,
+    "top5": 1.0,
+    "top1_grouped": 0.9808673469387755,
+    "model": {
+      "0.5": {
+        "alert": 0.798469387755102,
+        "precision": 0.9912140575079872
+      },
+      "0.6": {
+        "alert": 0.7117346938775511,
+        "precision": 1.0
+      },
+      "0.7": {
+        "alert": 0.7117346938775511,
+        "precision": 1.0
+      },
+      "0.8": {
+        "alert": 0.7117346938775511,
+        "precision": 1.0
+      },
+      "0.9": {
+        "alert": 0.7098214285714286,
+        "precision": 1.0
+      },
+      "0.95": {
+        "alert": 0.7079081632653061,
+        "precision": 1.0
+      }
+    },
+    "grouped": {
+      "0.5": {
+        "alert": 0.9961734693877551,
+        "precision": 0.9827144686299616
+      },
+      "0.6": {
+        "alert": 0.9789540816326531,
+        "precision": 0.9908794788273616
+      },
+      "0.7": {
+        "alert": 0.9540816326530612,
+        "precision": 0.9986631016042781
+      },
+      "0.8": {
+        "alert": 0.9451530612244898,
+        "precision": 0.9993252361673415
+      },
+      "0.9": {
+        "alert": 0.9375,
+        "precision": 1.0
+      },
+      "0.95": {
+        "alert": 0.9088010204081632,
+        "precision": 1.0
+      }
+    },
+    "name": {
+      "alert": 1.0,
+      "precision": 1.0
+    }
+  },
+  "cvss_seen": {
+    "n": 1568,
+    "model": 0.353264957455424,
+    "always_mean": 1.525362431557989
+  },
+  "new_context": {
+    "n": 4530,
+    "top1": 0.7688741721854304,
+    "top5": 0.8757174392935982,
+    "top1_grouped": 0.7858719646799117,
+    "model": {
+      "0.5": {
+        "alert": 0.4821192052980132,
+        "precision": 0.9748168498168498
+      },
+      "0.6": {
+        "alert": 0.42980132450331127,
+        "precision": 0.9892141756548536
+      },
+      "0.7": {
+        "alert": 0.4055187637969095,
+        "precision": 0.9940119760479041
+      },
+      "0.8": {
+        "alert": 0.3759381898454746,
+        "precision": 0.9970640046975925
+      },
+      "0.9": {
+        "alert": 0.33178807947019867,
+        "precision": 0.9986693280106453
+      },
+      "0.95": {
+        "alert": 0.2883002207505519,
+        "precision": 1.0
+      }
+    },
+    "grouped": {
+      "0.5": {
+        "alert": 0.6004415011037527,
+        "precision": 0.9746323529411764
+      },
+      "0.6": {
+        "alert": 0.5543046357615894,
+        "precision": 0.9888490641178813
+      },
+      "0.7": {
+        "alert": 0.5123620309050773,
+        "precision": 0.994829814735028
+      },
+      "0.8": {
+        "alert": 0.46909492273730685,
+        "precision": 0.9976470588235294
+      },
+      "0.9": {
+        "alert": 0.40176600441501104,
+        "precision": 0.9989010989010989
+      },
+      "0.95": {
+        "alert": 0.33090507726269314,
+        "precision": 1.0
+      }
+    },
+    "name": {
+      "alert": 1.0,
+      "precision": 0.9836644591611479
+    }
+  },
+  "real_code": {
+    "n": 1669,
+    "top1": 0.1330137807070102,
+    "top5": 0.20371479928100658,
+    "top1_grouped": 0.1354104254044338,
+    "model": {
+      "0.5": {
+        "alert": 0.08088675853804674,
+        "precision": 0.5555555555555556
+      },
+      "0.6": {
+        "alert": 0.061713600958657876,
+        "precision": 0.5922330097087378
+      },
+      "0.7": {
+        "alert": 0.046135410425404436,
+        "precision": 0.6883116883116883
+      },
+      "0.8": {
+        "alert": 0.0341521869382864,
+        "precision": 0.6842105263157895
+      },
+      "0.9": {
+        "alert": 0.02156980227681246,
+        "precision": 0.6944444444444444
+      },
+      "0.95": {
+        "alert": 0.016177351707609346,
+        "precision": 0.7407407407407407
+      }
+    },
+    "grouped": {
+      "0.5": {
+        "alert": 0.08448172558418214,
+        "precision": 0.5390070921985816
+      },
+      "0.6": {
+        "alert": 0.06530856800479329,
+        "precision": 0.5779816513761468
+      },
+      "0.7": {
+        "alert": 0.048532055122828044,
+        "precision": 0.6666666666666666
+      },
+      "0.8": {
+        "alert": 0.035949670461354104,
+        "precision": 0.6666666666666666
+      },
+      "0.9": {
+        "alert": 0.022168963451168363,
+        "precision": 0.7027027027027027
+      },
+      "0.95": {
+        "alert": 0.016177351707609346,
+        "precision": 0.7407407407407407
+      }
+    },
+    "name": {
+      "alert": 0.7058118633912522,
+      "precision": 0.2300509337860781
+    },
+    "cves": 558
+  },
+  "real_code_with_name": {
+    "n": 599,
+    "top1": 0.3038397328881469,
+    "top5": 0.41569282136894825,
+    "top1_grouped": 0.3105175292153589,
+    "model": {
+      "0.5": {
+        "alert": 0.15191986644407346,
+        "precision": 0.7582417582417582
+      },
+      "0.6": {
+        "alert": 0.12020033388981637,
+        "precision": 0.7916666666666666
+      },
+      "0.7": {
+        "alert": 0.09682804674457429,
+        "precision": 0.8793103448275862
+      },
+      "0.8": {
+        "alert": 0.06844741235392321,
+        "precision": 0.9024390243902439
+      },
+      "0.9": {
+        "alert": 0.041736227045075125,
+        "precision": 0.96
+      },
+      "0.95": {
+        "alert": 0.0333889816360601,
+        "precision": 0.95
+      }
+    },
+    "grouped": {
+      "0.5": {
+        "alert": 0.15525876460767946,
+        "precision": 0.7526881720430108
+      },
+      "0.6": {
+        "alert": 0.12353923205342238,
+        "precision": 0.7972972972972973
+      },
+      "0.7": {
+        "alert": 0.09849749582637729,
+        "precision": 0.8813559322033898
+      },
+      "0.8": {
+        "alert": 0.07011686143572621,
+        "precision": 0.9047619047619048
+      },
+      "0.9": {
+        "alert": 0.04340567612687813,
+        "precision": 0.9615384615384616
+      },
+      "0.95": {
+        "alert": 0.0333889816360601,
+        "precision": 0.95
+      }
+    },
+    "name": {
+      "alert": 0.8397328881469115,
+      "precision": 0.5387673956262425
+    }
+  },
+  "real_code_top_alerts": [
+    {
+      "predicted": "CVE-2026-123813",
+      "actual": "GHSA-889w-m37p-88m5",
+      "correct": true,
+      "confidence": 0.998,
+      "package": [
+        "pyload-ng"
+      ],
+      "function": "Api.set_user_permission"
+    },
+    {
+      "predicted": "CVE-2013-4347",
+      "actual": "CVE-2013-4347",
+      "correct": true,
+      "confidence": 0.998,
+      "package": [
+        "oauth2"
+      ],
+      "function": "Request.make_nonce"
+    },
+    {
+      "predicted": "CVE-2026-112894",
+      "actual": "CVE-2026-112894",
+      "correct": true,
+      "confidence": 0.997,
+      "package": [
+        "pillow"
+      ],
+      "function": "PdfParser.next_object_id"
+    },
+    {
+      "predicted": "CVE-2026-106454",
+      "actual": "CVE-2026-106454",
+      "correct": true,
+      "confidence": 0.992,
+      "package": [
+        "twisted"
+      ],
+      "function": "wildcardToRegexp"
+    },
+    {
+      "predicted": "CVE-2021-33571",
+      "actual": "CVE-2021-33571",
+      "correct": true,
+      "confidence": 0.992,
+      "package": [
+        "django"
+      ],
+      "function": "validate_ipv4_address"
+    },
+    {
+      "predicted": "CVE-2026-116577",
+      "actual": "CVE-2025-65015",
+      "correct": false,
+      "confidence": 0.992,
+      "package": [
+        "joserfc"
+      ],
+      "function": "JWSRegistry.validate_header_size"
+    },
+    {
+      "predicted": "CVE-2021-33571",
+      "actual": "CVE-2021-33571",
+      "correct": true,
+      "confidence": 0.991,
+      "package": [
+        "django"
+      ],
+      "function": "validate_ipv4_address"
+    },
+    {
+      "predicted": "CVE-2026-48990",
+      "actual": "CVE-2025-65015",
+      "correct": false,
+      "confidence": 0.991,
+      "package": [
+        "joserfc"
+      ],
+      "function": "JWSRegistry.validate_payload_size"
+    },
+    {
+      "predicted": "CVE-2022-29217",
+      "actual": "CVE-2024-53861",
+      "correct": false,
+      "confidence": 0.991,
+      "package": [
+        "pyjwt"
+      ],
+      "function": "PyJWS.__init__"
+    },
+    {
+      "predicted": "CVE-2013-4347",
+      "actual": "CVE-2013-4347",
+      "correct": true,
+      "confidence": 0.99,
+      "package": [
+        "oauth2"
+      ],
+      "function": "generate_nonce"
+    },
+    {
+      "predicted": "CVE-2026-85725",
+      "actual": "CVE-2026-85725",
+      "correct": true,
+      "confidence": 0.989,
+      "package": [
+        "lightrag-hku"
+      ],
+      "function": "AuthHandler.verify_password"
+    },
+    {
+      "predicted": "CVE-2026-28415",
+      "actual": "CVE-2026-28415",
+      "correct": true,
+      "confidence": 0.985,
+      "package": [
+        "gradio"
+      ],
+      "function": "_redirect_to_target"
+    },
+    {
+      "predicted": "CVE-2026-114618",
+      "actual": "CVE-2026-114619",
+      "correct": true,
+      "confidence": 0.985,
+      "package": [
+        "authlib"
+      ],
+      "function": "JWTBearerGrant.get_audiences"
+    },
+    {
+      "predicted": "CVE-2026-75508",
+      "actual": "CVE-2026-105757",
+      "correct": false,
+      "confidence": 0.98,
+      "package": [
+        "vllm"
+      ],
+      "function": "GuidanceGrammar.validate_tokens"
+    },
+    {
+      "predicted": "CVE-2026-55830",
+      "actual": "CVE-2026-55830",
+      "correct": true,
+      "confidence": 0.978,
+      "package": [
+        "restrictedpython"
+      ],
+      "function": "RestrictingNodeTransformer.check_function_argument_names"
+    },
+    {
+      "predicted": "CVE-2019-20916",
+      "actual": "CVE-2019-20916",
+      "correct": true,
+      "confidence": 0.977,
+      "package": [
+        "pip"
+      ],
+      "function": "_download_http_url"
+    },
+    {
+      "predicted": "CVE-2017-16615",
+      "actual": "CVE-2017-16615",
+      "correct": true,
+      "confidence": 0.974,
+      "package": [
+        "mlalchemy"
+      ],
+      "function": "parse_yaml_query"
+    },
+    {
+      "predicted": "CVE-2026-119206",
+      "actual": "CVE-2026-119206",
+      "correct": true,
+      "confidence": 0.973,
+      "package": [
+        "pypdf"
+      ],
+      "function": "PdfDocCommon.page_labels"
+    },
+    {
+      "predicted": "CVE-2017-16764",
+      "actual": "CVE-2017-16764",
+      "correct": true,
+      "confidence": 0.972,
+      "package": [
+        "django-make-app"
+      ],
+      "function": "read_yaml_file"
+    },
+    {
+      "predicted": "CVE-2026-113792",
+      "actual": "CVE-2026-113793",
+      "correct": true,
+      "confidence": 0.966,
+      "package": [
+        "pypdf"
+      ],
+      "function": "PdfWriter.find_outline_item"
+    },
+    {
+      "predicted": "CVE-2026-114619",
+      "actual": "CVE-2026-114619",
+      "correct": true,
+      "confidence": 0.965,
+      "package": [
+        "authlib"
+      ],
+      "function": "OpenIDHybridGrant.validate_authorization_request"
+    },
+    {
+      "predicted": "CVE-2026-96640",
+      "actual": "CVE-2026-96640",
+      "correct": true,
+      "confidence": 0.96,
+      "package": [
+        "pillow"
+      ],
+      "function": "PdfParser.linearize_page_tree"
+    },
+    {
+      "predicted": "CVE-2026-100689",
+      "actual": "CVE-2026-114145",
+      "correct": false,
+      "confidence": 0.957,
+      "package": [
+        "gitpython"
+      ],
+      "function": "Submodule._validated_name"
+    },
+    {
+      "predicted": "CVE-2021-21274",
+      "actual": "CVE-2021-21273",
+      "correct": false,
+      "confidence": 0.955,
+      "package": [
+        "matrix-synapse"
+      ],
+      "function": "FederationConfig.read_config"
+    },
+    {
+      "predicted": "CVE-2022-42965",
+      "actual": "CVE-2022-42965",
+      "correct": true,
+      "confidence": 0.951,
+      "package": [
+        "snowflake-connector-python"
+      ],
+      "function": "SnowflakeCursor.get_file_transfer_type"
+    },
+    {
+      "predicted": "CVE-2026-4137",
+      "actual": "CVE-2026-4137",
+      "correct": true,
+      "confidence": 0.951,
+      "package": [
+        "mlflow"
+      ],
+      "function": "_create_model_downloading_tmp_dir"
+    },
+    {
+      "predicted": "CVE-2026-116577",
+      "actual": "CVE-2025-65015",
+      "correct": false,
+      "confidence": 0.951,
+      "package": [
+        "joserfc"
+      ],
+      "function": "JWERegistry.validate_protected_header_size"
+    },
+    {
+      "predicted": "CVE-2026-116685",
+      "actual": "CVE-2021-21273",
+      "correct": false,
+      "confidence": 0.95,
+      "package": [
+        "matrix-synapse"
+      ],
+      "function": "HomeServer.get_simple_http_client"
+    },
+    {
+      "predicted": "CVE-2026-44898",
+      "actual": "CVE-2026-44898",
+      "correct": true,
+      "confidence": 0.946,
+      "package": [
+        "mistune"
+      ],
+      "function": "render_toc_ul"
+    },
+    {
+      "predicted": "CVE-2026-102995",
+      "actual": "CVE-2026-102995",
+      "correct": true,
+      "confidence": 0.932,
+      "package": [
+        "pypdf"
+      ],
+      "function": "process_cm_line"
+    },
+    {
+      "predicted": "CVE-2026-66393",
+      "actual": "CVE-2026-66393",
+      "correct": true,
+      "confidence": 0.927,
+      "package": [
+        "nltk"
+      ],
+      "function": "JSONTaggedDecoder.decode_obj"
+    },
+    {
+      "predicted": "CVE-2026-84161",
+      "actual": "CVE-2025-62706",
+      "correct": false,
+      "confidence": 0.924,
+      "package": [
+        "authlib"
+      ],
+      "function": "DeflateZipAlgorithm.decompress"
+    },
+    {
+      "predicted": "CVE-2026-4137",
+      "actual": "CVE-2026-4137",
+      "correct": true,
+      "confidence": 0.917,
+      "package": [
+        "mlflow"
+      ],
+      "function": "get_or_create_nfs_tmp_dir"
+    },
+    {
+      "predicted": "CVE-2026-71852",
+      "actual": "CVE-2026-71852",
+      "correct": true,
+      "confidence": 0.906,
+      "package": [
+        "pypdf"
+      ],
+      "function": "Font._collect_cid_character_widths"
+    },
+    {
+      "predicted": "CVE-2026-114620",
+      "actual": "CVE-2026-22779",
+      "correct": false,
+      "confidence": 0.906,
+      "package": [
+        "blacksheep"
+      ],
+      "function": "write_request_uri"
+    },
+    {
+      "predicted": "CVE-2026-75508",
+      "actual": "CVE-2026-107286",
+      "correct": false,
+      "confidence": 0.904,
+      "package": [
+        "pydantic-ai",
+        "pydantic-ai-slim"
+      ],
+      "function": "ConcurrencyLimiter.max_running"
+    },
+    {
+      "predicted": "CVE-2026-4137",
+      "actual": "CVE-2026-4137",
+      "correct": true,
+      "confidence": 0.897,
+      "package": [
+        "mlflow"
+      ],
+      "function": "get_or_create_nfs_tmp_dir"
+    },
+    {
+      "predicted": "CVE-2026-116672",
+      "actual": "CVE-2026-116672",
+      "correct": true,
+      "confidence": 0.893,
+      "package": [
+        "authlib"
+      ],
+      "function": "ClientConfigurationEndpoint.authenticate_client"
+    },
+    {
+      "predicted": "CVE-2026-49272",
+      "actual": "CVE-2026-118669",
+      "correct": false,
+      "confidence": 0.886,
+      "package": [
+        "oauthlib"
+      ],
+      "function": "RefreshTokenGrant.validate_token_request"
+    },
+    {
+      "predicted": "CVE-2026-55520",
+      "actual": "CVE-2026-55520",
+      "correct": true,
+      "confidence": 0.883,
+      "package": [
+        "protego"
+      ],
+      "function": "_URLPattern.match"
+    }
+  ],
+  "stdlib": {
+    "n": 3000,
+    "model": {
+      "0.5": {
+        "alert": 0.082
+      },
+      "0.6": {
+        "alert": 0.06266666666666666
+      },
+      "0.7": {
+        "alert": 0.047
+      },
+      "0.8": {
+        "alert": 0.032
+      },
+      "0.9": {
+        "alert": 0.022333333333333334
+      },
+      "0.95": {
+        "alert": 0.014333333333333333
+      }
+    },
+    "grouped": {
+      "0.5": {
+        "alert": 0.09033333333333333
+      },
+      "0.6": {
+        "alert": 0.06733333333333333
+      },
+      "0.7": {
+        "alert": 0.050333333333333334
+      },
+      "0.8": {
+        "alert": 0.033666666666666664
+      },
+      "0.9": {
+        "alert": 0.02266666666666667
+      },
+      "0.95": {
+        "alert": 0.014333333333333333
+      }
+    },
+    "name": {
+      "alert": 0.31666666666666665
+    }
+  },
+  "stdlib_top_alerts": [
+    {
+      "predicted": "CVE-2022-31015",
+      "code_snippet": "select()",
+      "confidence": 1.0,
+      "function": "def select(context, result):"
+    },
+    {
+      "predicted": "CVE-2022-31015",
+      "code_snippet": "select()",
+      "confidence": 1.0,
+      "function": "def select(context, result):"
+    },
+    {
+      "predicted": "CVE-2023-40015",
+      "code_snippet": "pop()",
+      "confidence": 1.0,
+      "function": "def popitem(self):"
+    },
+    {
+      "predicted": "CVE-2013-1752",
+      "code_snippet": "readline()",
+      "confidence": 0.999,
+      "function": "def readline(self):"
+    },
+    {
+      "predicted": "CVE-2018-20852",
+      "code_snippet": "http.cookiejar.DefaultPolicy.domain_return_ok",
+      "confidence": 0.999,
+      "function": "def domain_return_ok(self, domain, request):"
+    },
+    {
+      "predicted": "CVE-2026-112393",
+      "code_snippet": "fileno()",
+      "confidence": 0.999,
+      "function": "def fileno(self):"
+    },
+    {
+      "predicted": "CVE-2026-40158",
+      "code_snippet": "type.__getattribute__",
+      "confidence": 0.999,
+      "function": "def __getattr__(self, key):"
+    },
+    {
+      "predicted": "CVE-2024-49768",
+      "code_snippet": "recv_bytes",
+      "confidence": 0.998,
+      "function": "def recv(self):"
+    },
+    {
+      "predicted": "CVE-2026-106441",
+      "code_snippet": "logging.config.dictConfig()",
+      "confidence": 0.997,
+      "function": "def dictConfig(config):"
+    },
+    {
+      "predicted": "CVE-2008-5031",
+      "code_snippet": "string_expandtabs",
+      "confidence": 0.997,
+      "function": "def expand_tabs(line):"
+    },
+    {
+      "predicted": "CVE-2026-33682",
+      "code_snippet": "os.path.realpath()",
+      "confidence": 0.996,
+      "function": "def _safe_realpath(path):"
+    },
+    {
+      "predicted": "CVE-2022-31015",
+      "code_snippet": "select()",
+      "confidence": 0.995,
+      "function": "def select(context, result):"
+    },
+    {
+      "predicted": "CVE-2013-1752",
+      "code_snippet": "readline()",
+      "confidence": 0.994,
+      "function": "def readline(self, size=None, keepends=True):"
+    },
+    {
+      "predicted": "CVE-2026-112393",
+      "code_snippet": "fileno()",
+      "confidence": 0.994,
+      "function": "def fileno():"
+    },
+    {
+      "predicted": "CVE-2026-47183",
+      "code_snippet": "sys.exc_info()",
+      "confidence": 0.991,
+      "function": "def _exception_traceback(exc_info):"
+    },
+    {
+      "predicted": "CVE-2022-31015",
+      "code_snippet": "select()",
+      "confidence": 0.991,
+      "function": "def _select(self, r, w, _, timeout=None):"
+    },
+    {
+      "predicted": "CVE-2026-84309",
+      "code_snippet": "TreeObject.insert_child",
+      "confidence": 0.99,
+      "function": "def insert(self, index, subelement):"
+    },
+    {
+      "predicted": "CVE-2026-76217",
+      "code_snippet": "IndexFile.remove()",
+      "confidence": 0.99,
+      "function": "def remove(self, value):"
+    },
+    {
+      "predicted": "CVE-2025-6966",
+      "code_snippet": "TagSection.keys()",
+      "confidence": 0.988,
+      "function": "def keys(self):"
+    },
+    {
+      "predicted": "CVE-2025-68158",
+      "code_snippet": "FrameworkIntegration.set_state_data",
+      "confidence": 0.987,
+      "function": "def setstate(self, state):"
+    },
+    {
+      "predicted": "CVE-2026-22701",
+      "code_snippet": "_acquire()",
+      "confidence": 0.984,
+      "function": "def _acquire_restore(self, state):"
+    },
+    {
+      "predicted": "CVE-2025-71463",
+      "code_snippet": "__reduce__()",
+      "confidence": 0.983,
+      "function": "def __reduce__(self):"
+    },
+    {
+      "predicted": "CVE-2026-84309",
+      "code_snippet": "TreeObject.insert_child",
+      "confidence": 0.983,
+      "function": "def select_child(result):"
+    },
+    {
+      "predicted": "CVE-2023-40015",
+      "code_snippet": "pop()",
+      "confidence": 0.983,
+      "function": "def pop(self):"
+    },
+    {
+      "predicted": "CVE-2026-40158",
+      "code_snippet": "type.__getattribute__",
+      "confidence": 0.982,
+      "function": "def __getattr__(self, attr):"
+    },
+    {
+      "predicted": "CVE-2026-33682",
+      "code_snippet": "os.path.realpath()",
+      "confidence": 0.982,
+      "function": "def _destinsrc(src, dst):"
+    },
+    {
+      "predicted": "CVE-2013-1752",
+      "code_snippet": "readline()",
+      "confidence": 0.981,
+      "function": "def getline(self, prompt):"
+    },
+    {
+      "predicted": "CVE-2026-112898",
+      "code_snippet": "Image.quantize()",
+      "confidence": 0.98,
+      "function": "def quantize(self, exp, rounding=None, context=None):"
+    },
+    {
+      "predicted": "CVE-2026-35050",
+      "code_snippet": "user_data",
+      "confidence": 0.98,
+      "function": "def setUserData(self, key, data, handler):"
+    },
+    {
+      "predicted": "CVE-2019-16935",
+      "code_snippet": "server_title",
+      "confidence": 0.979,
+      "function": "def set_server_title(self, server_title):"
+    },
+    {
+      "predicted": "CVE-2015-2674",
+      "code_snippet": "ssl.wrap_socket",
+      "confidence": 0.975,
+      "function": "def _get_accept_socket(self, family):"
+    },
+    {
+      "predicted": "CVE-2026-113716",
+      "code_snippet": "ensure_dir()",
+      "confidence": 0.975,
+      "function": "def mkdir(self):"
+    },
+    {
+      "predicted": "CVE-2008-5031",
+      "code_snippet": "string_expandtabs",
+      "confidence": 0.974,
+      "function": "def _tab_newline_replace(self,fromlines,tolines):"
+    },
+    {
+      "predicted": "CVE-2026-47183",
+      "code_snippet": "sys.exc_info()",
+      "confidence": 0.974,
+      "function": "def __exit__(self, *exc_info):"
+    },
+    {
+      "predicted": "CVE-2018-1061",
+      "code_snippet": "difflib.IS_LINE_JUNK",
+      "confidence": 0.973,
+      "function": "def IS_LINE_JUNK(line, pat=None):"
+    },
+    {
+      "predicted": "CVE-2013-4367",
+      "code_snippet": "os.chmod()",
+      "confidence": 0.972,
+      "function": "def S_IMODE(mode):"
+    },
+    {
+      "predicted": "CVE-2013-4346",
+      "code_snippet": "_check_signature()",
+      "confidence": 0.972,
+      "function": "def __setstate__(self, state):"
+    },
+    {
+      "predicted": "CVE-2022-31015",
+      "code_snippet": "select()",
+      "confidence": 0.966,
+      "function": "def select(context, result):"
+    },
+    {
+      "predicted": "CVE-2026-40158",
+      "code_snippet": "type.__getattribute__",
+      "confidence": 0.964,
+      "function": "def __setattr__(self, key, value):"
+    },
+    {
+      "predicted": "CVE-2026-110860",
+      "code_snippet": "Submodule.move()",
+      "confidence": 0.963,
+      "function": "def __move_short(self, x, y):"
+    }
+  ],
+  "before_fix": {
+    "n": 849,
+    "model": {
+      "0.5": {
+        "alert": 0.061248527679623084
+      },
+      "0.6": {
+        "alert": 0.04711425206124853
+      },
+      "0.7": {
+        "alert": 0.030624263839811542
+      },
+      "0.8": {
+        "alert": 0.023557126030624265
+      },
+      "0.9": {
+        "alert": 0.011778563015312132
+      },
+      "0.95": {
+        "alert": 0.005889281507656066
+      }
+    },
+    "grouped": {
+      "0.5": {
+        "alert": 0.061248527679623084
+      },
+      "0.6": {
+        "alert": 0.04711425206124853
+      },
+      "0.7": {
+        "alert": 0.030624263839811542
+      },
+      "0.8": {
+        "alert": 0.023557126030624265
+      },
+      "0.9": {
+        "alert": 0.011778563015312132
+      },
+      "0.95": {
+        "alert": 0.005889281507656066
+      }
+    },
+    "name": {
+      "alert": 0.657243816254417
+    }
+  },
+  "after_fix": {
+    "n": 849,
+    "model": {
+      "0.5": {
+        "alert": 0.048292108362779744
+      },
+      "0.6": {
+        "alert": 0.0353356890459364
+      },
+      "0.7": {
+        "alert": 0.028268551236749116
+      },
+      "0.8": {
+        "alert": 0.020023557126030624
+      },
+      "0.9": {
+        "alert": 0.009422850412249705
+      },
+      "0.95": {
+        "alert": 0.0035335689045936395
+      }
+    },
+    "grouped": {
+      "0.5": {
+        "alert": 0.05182567726737338
+      },
+      "0.6": {
+        "alert": 0.038869257950530034
+      },
+      "0.7": {
+        "alert": 0.030624263839811542
+      },
+      "0.8": {
+        "alert": 0.020023557126030624
+      },
+      "0.9": {
+        "alert": 0.009422850412249705
+      },
+      "0.95": {
+        "alert": 0.0035335689045936395
+      }
+    },
+    "name": {
+      "alert": 0.6831566548881036
+    }
+  },
+  "cvss_unseen": {
+    "n": 5767,
+    "model": 1.6342654490421278,
+    "always_mean": 1.4624128768815
+  }
+}
