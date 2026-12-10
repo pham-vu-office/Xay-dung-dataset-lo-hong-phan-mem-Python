@@ -70,7 +70,7 @@ Cách đọc:
 
 ## 6. Mang model về máy chạy extension
 
-1. Chép cả thư mục `codebert_pairs/` vào **thư mục gốc của repo** (cạnh `app.py`). Thư mục này đã có trong `.gitignore`, không bị commit.
+1. Chép cả thư mục `codebert_pairs/` vào **thư mục gốc của repo** (cạnh `app.py`). Repo đã có sẵn model đã train ở thư mục này, chép đè lên nếu train lại.
 2. Chạy API với model mới:
    ```powershell
    $env:MODEL_DIR="codebert_pairs"; uvicorn app:app --host 127.0.0.1 --port 8000

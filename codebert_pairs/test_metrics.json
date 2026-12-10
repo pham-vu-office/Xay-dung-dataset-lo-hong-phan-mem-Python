@@ -1,0 +1,19 @@
+{
+  "n": 1676,
+  "accuracy": 0.5894988066825776,
+  "precision": 0.5809935205183585,
+  "recall": 0.6420047732696897,
+  "f1": 0.6099773242630386,
+  "roc_auc": 0.6284225995522924,
+  "pair_accuracy": 0.681980906921241,
+  "tp": 538,
+  "fp": 388,
+  "fn": 300,
+  "tn": 450,
+  "identical_after_truncation": 133,
+  "smoke": false,
+  "length_baseline": {
+    "roc_auc": 0.5285947619345982,
+    "pair_accuracy": 0.7613365155131265
+  }
+}

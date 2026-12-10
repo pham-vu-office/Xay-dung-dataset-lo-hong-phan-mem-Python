@@ -1,0 +1,49 @@
+{
+  "batch_size": 2,
+  "base": "microsoft/codebert-base",
+  "epochs": 5,
+  "max_len": 512,
+  "grad_accum": 8,
+  "lr": 2e-05,
+  "seed": 42,
+  "smoke": false,
+  "best_epoch": 2,
+  "labels": {
+    "0": "da_va",
+    "1": "co_lo_hong"
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.6956464228247792,
+      "seconds": 13342,
+      "n": 1688,
+      "accuracy": 0.5231042654028436,
+      "precision": 0.5123183828174352,
+      "recall": 0.9609004739336493,
+      "f1": 0.6683147919241863,
+      "roc_auc": 0.593724731025808,
+      "pair_accuracy": 0.643957345971564,
+      "tp": 811,
+      "fp": 772,
+      "fn": 33,
+      "tn": 72
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.6747998319430023,
+      "seconds": 13489,
+      "n": 1688,
+      "accuracy": 0.5787914691943128,
+      "precision": 0.5672396359959555,
+      "recall": 0.6646919431279621,
+      "f1": 0.6121112929623568,
+      "roc_auc": 0.6089499898924103,
+      "pair_accuracy": 0.6492890995260664,
+      "tp": 561,
+      "fp": 428,
+      "fn": 283,
+      "tn": 416
+    }
+  ]
+}

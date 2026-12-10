@@ -322,7 +322,7 @@ python train_pairs.py predict --file duong_dan/file.py
 - "Đúng theo cặp" là tỉ lệ bản có lỗ hổng được chấm cao hơn bản đã vá. **Mốc của nó không phải 0,5**: chỉ đoán "hàm ngắn hơn là bản có lỗ hổng" đã được 0,761 trên test, vì 75% bản vá làm hàm dài ra. Script in mốc này cạnh kết quả.
 - Hướng dẫn từng bước cho máy có GPU (chỉ cần chép `train_pairs.py` và `data/dataset/`): [`docs/HUONG_DAN_TRAIN.md`](docs/HUONG_DAN_TRAIN.md).
 - **Nên giữ 512 token.** Ở 256 token, 2.009/6.739 cặp train (30%) giống hệt nhau vì phần khác bị cắt; ở 512 còn 1.051 cặp (16%). Khi train các cặp này bị bỏ, khi đo thì giữ.
-- Mới chạy thử với vài chục mẫu trên CPU, **chưa train thật** nên chưa có kết quả. Train xong, chạy API với `MODEL_DIR=codebert_pairs` là extension dùng model mới.
+- Đã train thật, kết quả ở [mục 7](#7-kết-quả-thực-nghiệm). Model nằm ở `codebert_pairs/` (khoảng 500 MB, tải bằng Git LFS). Cách chạy cùng extension: [docs/HUONG_DAN_CHAY_EXTENSION.md](docs/HUONG_DAN_CHAY_EXTENSION.md).
 
 ### 5.2. Cách cũ: nhận diện từng lỗ hổng (`trainCodeBERT.py`)
 
@@ -349,13 +349,14 @@ Tất cả đo trên **tập test** (838 cặp = 1.676 hàm, cân bằng 50/50),
 | Chỉ dựa vào độ dài (ngắn hơn = có lỗ hổng) | 0,529 | **0,761** | Mốc cần vượt của "đúng theo cặp" |
 | Bandit (cảnh báo mức Low trở lên) | | | Cảnh báo 10,7% hàm có lỗ hổng và 10,1% hàm đã vá; chỉ 9/838 cặp (1,1%) có cảnh báo biến mất sau khi vá |
 | Model cũ `codebert_vuln` (2.624 CVE, ngưỡng 0,6) | 0,517 | 0,561 | Cảnh báo 4,4% hàm có lỗ hổng và 4,2% hàm đã vá; đoán đúng CVE ở 28/246 cặp có CVE trong `data.csv` |
-| TF-IDF + logistic regression | **0,583** | 0,707 | Baseline nhẹ, train vài giây trên CPU |
-| CodeBERT `train_pairs.py` | *chưa có* | *chưa có* | Chờ train trên GPU |
+| TF-IDF + logistic regression | 0,583 | 0,707 | Baseline nhẹ, train vài giây trên CPU |
+| CodeBERT `train_pairs.py` | **0,628** | 0,682 | F1 = 0,610; cảnh báo 64,2% hàm có lỗ hổng và 46,3% hàm đã vá (ngưỡng 0,5). Train trên Quadro T1000 4 GB, chọn epoch 2 |
 
 Nhận xét:
 - Công cụ quét theo mẫu (Bandit) và model cũ gần như **không phân biệt được** code trước và sau khi vá.
 - TF-IDF vượt mốc ở ROC-AUC, nhưng "đúng theo cặp" vẫn thấp hơn mốc độ dài, nên phần lớn tín hiệu theo cặp là do độ dài chứ không phải hiểu lỗ hổng.
-- CodeBERT cần vượt **AUC 0,583** và **"đúng theo cặp" 0,761** mới có ý nghĩa.
+- CodeBERT có **ROC-AUC cao nhất**, hơn TF-IDF 0,046 (khoảng tin cậy 95%: 0,023 đến 0,069, bootstrap theo lỗ hổng).
+- CodeBERT **chưa vượt mốc độ dài** ở "đúng theo cặp" (0,682 so với 0,761) và còn cảnh báo nhầm nhiều, nên chưa đủ tin cậy để dùng thực tế.
 
 Chạy lại:
 ```bash
@@ -363,6 +364,7 @@ pip install scikit-learn bandit
 python experiments/eval_old_model.py     # cần model codebert_vuln (Git LFS), khoảng 3 phút trên CPU
 python experiments/bandit_baseline.py
 python experiments/tfidf_baseline.py
+python experiments/compare_codebert.py codebert_pairs   # cần model đã train
 ```
 
 ## 8. Tiến độ
@@ -377,7 +379,7 @@ python experiments/tfidf_baseline.py
 | Thống kê bộ dữ liệu | 🟢 Xong: `crawler/stats.py`, 6 biểu đồ |
 | So sánh với Bandit | 🟢 Xong: `experiments/bandit_baseline.py` |
 | Đo model cũ trên tập test mới | 🟢 Xong: `experiments/eval_old_model.py` |
-| Model CodeBERT + script train | 🟡 Đã có `train_pairs.py` và hướng dẫn, chờ train trên GPU |
+| Model CodeBERT + script train | 🟢 Đã train bằng `train_pairs.py`, ROC-AUC 0,628 trên tập test |
 | FastAPI | 🟢 Xong, chạy được cả model cũ và model mới |
 | Extension VS Code | 🟢 Xong |
 

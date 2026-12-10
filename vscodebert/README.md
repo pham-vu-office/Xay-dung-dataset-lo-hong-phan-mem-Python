@@ -1,71 +1,46 @@
-# vscodebert README
+# CodeBERT Vulnerability Scanner
 
-This is the README for your extension "vscodebert". After writing up a brief description, we recommend including the following sections.
+Extension VS Code cảnh báo các hàm Python có thể có lỗ hổng, dùng mô hình CodeBERT chạy trên server FastAPI ở máy của bạn. Đồ án môn IE105.
 
-## Features
+> Đây là bản minh hoạ cho bộ dữ liệu của nhóm. Mô hình còn bỏ sót và báo nhầm nhiều, không dùng thay cho công cụ kiểm tra bảo mật.
 
-Describe specific features of your extension including screenshots of your extension in action. Image paths are relative to this README file.
+## Cài đặt
 
-For example if there is an image subfolder under your extension project workspace:
+1. Trong VS Code, mở tab **Extensions**, bấm **...** rồi **Install from VSIX...** và chọn file `codebert-vuln-scanner-0.1.0.vsix`.
+   Hoặc chạy `code --install-extension codebert-vuln-scanner-0.1.0.vsix`.
+2. Chạy server từ thư mục gốc của repo (PowerShell):
 
-\!\[feature X\]\(images/feature-x.png\)
+   ```powershell
+   pip install fastapi uvicorn torch transformers
+   $env:MODEL_DIR="codebert_pairs"
+   python -m uvicorn app:app --host 127.0.0.1 --port 8000
+   ```
 
-> Tip: Many popular extensions utilize animations. This is an excellent way to show off your extension! We recommend short, focused animations that are easy to follow.
+   Dùng `codebert_vuln` thay cho `codebert_pairs` nếu muốn chạy model cũ.
+3. Mở `demo/demo_vuln.py` và lưu file (Ctrl+S). Hàm bị nghi ngờ sẽ được gạch chân.
 
-## Requirements
+## Lệnh (Ctrl+Shift+P)
 
-If you have any requirements or dependencies, add a section describing those and how to install and configure them.
+- `Vulnerability Scanner: Scan Current File`
+- `Vulnerability Scanner: Clear Findings`
 
-## Extension Settings
+## Cấu hình
 
-Include if your extension adds any VS Code settings through the `contributes.configuration` extension point.
+| Tên | Mặc định | Ý nghĩa |
+|---|---|---|
+| `vulnScanner.serverUrl` | `http://127.0.0.1:8000` | Địa chỉ server |
+| `vulnScanner.apiKey` | trống | Gửi kèm nếu server đặt `API_KEY` |
+| `vulnScanner.minConfidence` | `0.6` | Chỉ hiện cảnh báo từ độ tin cậy này |
+| `vulnScanner.scanOn` | `save` | `save`, `type` hoặc `manual` |
+| `vulnScanner.debounceMs` | `1500` | Thời gian chờ sau khi ngừng gõ (khi `scanOn` là `type`) |
 
-For example:
+Nội dung file Python đang mở được gửi tới `serverUrl`. Mặc định là máy của bạn.
 
-This extension contributes the following settings:
+## Phát triển
 
-* `myExtension.enable`: Enable/disable this extension.
-* `myExtension.thing`: Set to `blah` to do something.
-
-## Known Issues
-
-Calling out known issues can help limit users opening duplicate issues against your extension.
-
-## Release Notes
-
-Users appreciate release notes as you update your extension.
-
-### 1.0.0
-
-Initial release of ...
-
-### 1.0.1
-
-Fixed issue #.
-
-### 1.1.0
-
-Added features X, Y, and Z.
-
----
-
-## Following extension guidelines
-
-Ensure that you've read through the extensions guidelines and follow the best practices for creating your extension.
-
-* [Extension Guidelines](https://code.visualstudio.com/api/references/extension-guidelines)
-
-## Working with Markdown
-
-You can author your README using Visual Studio Code. Here are some useful editor keyboard shortcuts:
-
-* Split the editor (`Cmd+\` on macOS or `Ctrl+\` on Windows and Linux).
-* Toggle preview (`Shift+Cmd+V` on macOS or `Shift+Ctrl+V` on Windows and Linux).
-* Press `Ctrl+Space` (Windows, Linux, macOS) to see a list of Markdown snippets.
-
-## For more information
-
-* [Visual Studio Code's Markdown Support](http://code.visualstudio.com/docs/languages/markdown)
-* [Markdown Syntax Reference](https://help.github.com/articles/markdown-basics/)
-
-**Enjoy!**
+```powershell
+npm ci
+npm run compile   # src/*.ts -> out/*.js
+npm test          # chạy src/test/extension.test.ts trong VS Code, không cần model
+npm run package   # tạo file .vsix
+```

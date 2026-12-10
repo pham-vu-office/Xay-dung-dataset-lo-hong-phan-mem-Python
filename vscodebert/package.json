@@ -4,14 +4,27 @@
   "description": "Flags code that resembles known vulnerabilities using a CodeBERT model served by FastAPI.",
   "version": "0.1.0",
   "publisher": "local",
-  "engines": { "vscode": "^1.85.0" },
-  "categories": ["Linters", "Other"],
-  "activationEvents": ["onLanguage:python"],
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Linters",
+    "Other"
+  ],
+  "activationEvents": [
+    "onLanguage:python"
+  ],
   "main": "./out/extension.js",
   "contributes": {
     "commands": [
-      { "command": "vulnScanner.scanFile", "title": "Vulnerability Scanner: Scan Current File" },
-      { "command": "vulnScanner.clear", "title": "Vulnerability Scanner: Clear Findings" }
+      {
+        "command": "vulnScanner.scanFile",
+        "title": "Vulnerability Scanner: Scan Current File"
+      },
+      {
+        "command": "vulnScanner.clear",
+        "title": "Vulnerability Scanner: Clear Findings"
+      }
     ],
     "configuration": {
       "title": "Vulnerability Scanner",
@@ -35,7 +48,11 @@
         },
         "vulnScanner.scanOn": {
           "type": "string",
-          "enum": ["save", "type", "manual"],
+          "enum": [
+            "save",
+            "type",
+            "manual"
+          ],
           "default": "save",
           "description": "When to scan: on save, while typing (debounced), or only via command."
         },
@@ -49,12 +66,19 @@
   },
   "scripts": {
     "compile": "tsc -p ./",
-    "watch": "tsc -watch -p ./"
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile",
+    "test": "vscode-test",
+    "vscode:prepublish": "npm run compile",
+    "package": "vsce package --allow-missing-repository --skip-license"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",
     "@types/node": "^20.0.0",
     "@types/vscode": "^1.85.0",
+    "@vscode/test-cli": "^0.0.16",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.1",
     "typescript": "^5.4.0"
   }
 }

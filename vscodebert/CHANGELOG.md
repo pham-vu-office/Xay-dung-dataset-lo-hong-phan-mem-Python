@@ -1,9 +1,6 @@
 # Change Log
 
-All notable changes to the "vscodebert" extension will be documented in this file.
+## 0.1.0
 
-Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how to structure this file.
-
-## [Unreleased]
-
-- Initial release
+- Quét file Python qua server FastAPI khi lưu, khi gõ hoặc theo lệnh.
+- Hỗ trợ model theo CVE (`codebert_vuln`) và model hai lớp (`codebert_pairs`).
